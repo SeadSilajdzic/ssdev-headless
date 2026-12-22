@@ -23,6 +23,7 @@ final class RequireTwoFactorAuthentication
         'password.confirm*',
         'password.confirmation',
         'logout',
+        'headless.impersonation.destroy',
         'verification.*',
         'headless.api.two-factor.*',
         'headless.api.auth.*',

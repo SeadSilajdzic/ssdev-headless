@@ -220,11 +220,13 @@ Select it in `headless:install` or add it later with `php artisan headless:add u
 | `users.update` | change the name and email, send a password reset link, sign someone out everywhere (needs the `database` session driver) |
 | `users.block` | block and unblock |
 | `users.delete` | delete |
+| `users.impersonate` | sign in as another user |
 
 - **Invitations.** An admin enters a name and an email; the person gets a link to choose their own password, so nobody else ever knows it. The link works once, only for that email, and expires after `users.invitation_expire_minutes` (a week); sending it again replaces the old one. Invitations are limited by `rate_limits.invitations` per minute; on the pages, changing a user and sending a password reset link count towards the same limit, because each can send mail.
 - **Blocking** signs the person out everywhere at once, revokes their API tokens and ends "remember me". They cannot sign in again, on the web or over the API, until someone unblocks them.
 - **Deleting** is a soft delete: the account stays in the database, cannot sign in and keeps its email taken. Deleting your own account from the profile page still removes it for good.
 - Nobody can block or delete themselves. The last active user with `users.block` cannot be deleted, and with roles on, neither can the last member of the last role that manages roles.
+- **Signing in as a user** opens the application as that person sees it, with a banner to return to your own account. It works only for active users who hold no permission you lack, in any team, so it never adds permissions. Your password confirmation does not carry over, so whatever asks for the password (email, password, two-factor, API tokens, administration, deleting the account) stays closed; everything else is done as that user. It ends at once when you are blocked, lose the permission, change your password or are signed out everywhere, and is not available over the API.
 - With roles on, the user page also shows the user's roles; people with `roles.manage` can change those they fully hold.
 
 Over the API (`auth:sanctum`, same permissions):
@@ -242,7 +244,7 @@ Over the API (`auth:sanctum`, same permissions):
 | DELETE | `users/{user}/sessions` | sign out everywhere |
 | GET, PUT | `users/{user}/roles` | the user's roles; set them with `roles` (role ids), and send `known_roles` (the ids you last read) to get a 422 instead of overwriting someone else's change. Only with roles on |
 
-`Ssdev\Headless\Features\Users\Events\UserInvited`, `UserBlocked`, `UserUnblocked` and `UserDeleted` carry the user and the admin who acted.
+`Ssdev\Headless\Features\Users\Events\UserInvited`, `UserBlocked`, `UserUnblocked`, `UserDeleted`, `ImpersonationStarted` and `ImpersonationEnded` carry the user and the admin who acted. Log the last two if you need a record of who acted as whom; `ImpersonationEnded` does not fire when the session just expires.
 
 ## Teams
 

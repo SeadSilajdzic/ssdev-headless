@@ -51,6 +51,8 @@ export interface HeadlessSharedProps {
     flash: { success: string | null; error: string | null };
     // Shared only with the teams feature.
     teams?: TeamSwitcherProps | null;
+    // Shared only with the users feature; set while an admin is signed in as another user.
+    impersonation?: { name: string; stopUrl: string } | null;
 }
 
 export type PageMap = Record<string, () => Promise<unknown>>;

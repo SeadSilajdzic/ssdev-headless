@@ -282,7 +282,7 @@ Tests are named `file › test`, relative to `tests/`.
 | Do not expose filesystem paths | Covered | Same renderer |
 | Do not expose internal hostnames | Covered | Same renderer |
 | Do not expose infrastructure details | Covered | Same renderer |
-| Audit security-sensitive actions where appropriate | Covered | Events: `PasswordChanged`, `EmailChanged`, `AccountDeleted`, `RoleAssigned`, `RoleRevoked`, `UserInvited`, `UserBlocked`, `UserUnblocked`, `UserDeleted`, plus Laravel's `Login`, `Failed`, `Lockout`, `Registered`, `Verified`, `PasswordReset` |
+| Audit security-sensitive actions where appropriate | Covered | Events: `PasswordChanged`, `EmailChanged`, `AccountDeleted`, `RoleAssigned`, `RoleRevoked`, `UserInvited`, `UserBlocked`, `UserUnblocked`, `UserDeleted`, `ImpersonationStarted`, `ImpersonationEnded`, plus Laravel's `Login`, `Failed`, `Lockout`, `Registered`, `Verified`, `PasswordReset` |
 
 ### Dependencies & supply chain
 

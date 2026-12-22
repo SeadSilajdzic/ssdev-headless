@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Impersonation: with the new `users.impersonate` permission an admin can sign in as another user from the user page and return with one click. Only active users who hold no permission the admin lacks; pages that ask for the password stay closed; blocking the admin, changing their password or signing them out everywhere ends it at once. `ImpersonationStarted` and `ImpersonationEnded` events.
 - `registration.fields` adds your own fields to the sign-up page and to `auth/register`, each saved to the users column of the same name.
 - `pagination.per_page` and `pagination.max_per_page` set the page size of the users, roles and tenants lists.
 - `headless:diff` lists your published frontend files and whether the package changed them since, and compares one with the package version. `headless:publish` records what each copy started from in `resources/js/vendor/headless/published.json`, and `headless:upgrade` names the copies that may miss a change.

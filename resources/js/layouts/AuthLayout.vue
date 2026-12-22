@@ -2,6 +2,7 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppLogo from '@headless/components/layout/AppLogo.vue';
 import ToastViewport from '@headless/components/ui/ToastViewport.vue';
+import ImpersonationBanner from '@headless/components/users/ImpersonationBanner.vue';
 
 defineProps<{ title: string; subtitle?: string }>();
 
@@ -10,6 +11,7 @@ const page = usePage();
 
 <template>
     <Head :title="title" />
+    <ImpersonationBanner />
     <div class="grid min-h-screen bg-white text-ink-900 lg:grid-cols-2">
         <div class="flex flex-col px-6 py-8 sm:px-10 lg:px-16">
             <Link href="/" class="w-fit"><AppLogo /></Link>

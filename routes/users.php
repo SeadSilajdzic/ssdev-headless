@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Ssdev\Headless\Auth\RateLimits;
 use Ssdev\Headless\Features\Users\Http\Controllers\AcceptInvitationController;
+use Ssdev\Headless\Features\Users\Http\Controllers\ImpersonationController;
 use Ssdev\Headless\Features\Users\Http\Controllers\UserBlockController;
 use Ssdev\Headless\Features\Users\Http\Controllers\UserController;
 use Ssdev\Headless\Features\Users\Http\Controllers\UserInvitationController;
@@ -19,6 +20,9 @@ Route::middleware(RedirectSignedInToDashboard::class)->group(function () {
         ->middleware('throttle:'.RateLimits::PASSWORD_RESET)
         ->name('headless.invitation.store');
 });
+
+// Signed in as someone else, so none of the admin's own requirements apply on the way back.
+Route::delete('impersonation', [ImpersonationController::class, 'destroy'])->middleware('auth')->name('headless.impersonation.destroy');
 
 // Every change lands back on the users pages, so each one needs users.view as well.
 $canView = 'can:'.UserPermission::View->value;
@@ -55,6 +59,11 @@ Route::middleware(['auth', RequireVerifiedEmail::class, 'password.confirm'])->pr
         Route::post('{user}/block', [UserBlockController::class, 'store'])->whereNumber('user')->name('headless.users.block.store');
         Route::delete('{user}/block', [UserBlockController::class, 'destroy'])->whereNumber('user')->name('headless.users.block.destroy');
     });
+
+    Route::post('{user}/impersonation', [ImpersonationController::class, 'store'])
+        ->whereNumber('user')
+        ->middleware([$canView, 'can:'.UserPermission::Impersonate->value])
+        ->name('headless.users.impersonation.store');
 
     Route::delete('{user}', [UserController::class, 'destroy'])
         ->whereNumber('user')

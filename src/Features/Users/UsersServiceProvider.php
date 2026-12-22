@@ -8,9 +8,11 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Inertia;
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureRegistry;
 use Ssdev\Headless\Features\Users\Http\Middleware\LogOutBlockedUsers;
+use Ssdev\Headless\Features\Users\Http\Middleware\VerifyImpersonation;
 use Ssdev\Headless\Features\Users\Listeners\CompletePendingInvitation;
 use Ssdev\Headless\Features\Users\Listeners\RejectBlockedSignIn;
 use Ssdev\Headless\Navigation\NavigationGroup;
@@ -44,9 +46,14 @@ final class UsersServiceProvider extends ServiceProvider
 
         // Added to the kernel rather than the router, which the kernel overwrites whenever its own groups change.
         if ($kernel instanceof Kernel) {
+            // First, so an ended impersonation is not mistaken for a block of the impersonated user.
+            $kernel->appendMiddlewareToGroup('web', VerifyImpersonation::class);
+            $kernel->appendMiddlewareToGroup('api', VerifyImpersonation::class.':sanctum');
             $kernel->appendMiddlewareToGroup('web', LogOutBlockedUsers::class);
             $kernel->appendMiddlewareToGroup('api', LogOutBlockedUsers::class.':sanctum');
         }
+
+        Inertia::share('impersonation', fn () => $this->app->make(ImpersonationProps::class)->for(request()));
 
         PackageRoutes::web(__DIR__.'/../../../routes/users.php');
         PackageRoutes::api(__DIR__.'/../../../routes/users-api.php');
