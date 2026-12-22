@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+- Laravel Fortify 1.45 is the minimum, as earlier versions let the login throttle be bypassed with characters the database collation ignores.
+
 ## [1.0.1] - 2026-11-09
 
 ### Fixed
