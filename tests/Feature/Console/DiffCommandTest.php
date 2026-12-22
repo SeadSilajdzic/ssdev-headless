@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Artisan;
 use Ssdev\Headless\Publishing\PublishedFiles;
 use Ssdev\Headless\Publishing\PublishedFileStatus;
 
@@ -53,10 +55,11 @@ it('shows what differs between the copy and the package', function () {
     $files = fixtureProject();
     $files->put(DASHBOARD_COPY, "only in the copy\n");
 
-    artisan('headless:diff', ['path' => DASHBOARD])
-        ->expectsOutputToContain('-only in the copy')
-        ->expectsOutputToContain('+<script setup lang="ts">')
-        ->assertSuccessful();
+    // Read as a whole: on Laravel 12 one write satisfies only one expected output.
+    $this->withoutMockingConsoleOutput();
+
+    expect(Artisan::call('headless:diff', ['path' => DASHBOARD, '--no-ansi' => true]))->toBe(Command::SUCCESS)
+        ->and(Artisan::output())->toContain('-only in the copy')->toContain('+<script setup lang="ts">');
 });
 
 it('stops reporting a copy once it is marked as reviewed', function () {
