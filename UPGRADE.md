@@ -11,6 +11,10 @@ npm run build
 
 `headless:upgrade` publishes the migrations a new version added and leaves the ones you already have alone. Anything else that needs your attention is listed below, per version.
 
+## Upgrading to 1.1
+
+Nothing needs a change. Files you published before 1.1 have no record of the version they came from, so `headless:upgrade` and `headless:diff` show those that differ from the package as `unknown`. Compare each one once with `php artisan headless:diff <file>` and confirm it with `--reviewed`; from then on only real package changes are reported.
+
 ## Upgrading to 1.0.1
 
 Profile photos load through the `public/storage` link, which `headless:install` and `headless:add` now create when it is missing. If your project shows initials instead of uploaded photos, run `php artisan storage:link` once, and add it to your deploy if it is not there yet.

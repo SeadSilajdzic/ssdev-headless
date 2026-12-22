@@ -360,7 +360,15 @@ From the lightest touch to the heaviest:
    php artisan headless:publish pages/Dashboard.vue
    ```
 
-   The copy lands in `resources/js/vendor/headless/` and replaces the package version everywhere it is used. A published file no longer receives package updates.
+   The copy lands in `resources/js/vendor/headless/` and replaces the package version everywhere it is used. A published file no longer receives package updates, security fixes included, so after an update check what your copies miss:
+
+   ```bash
+   php artisan headless:diff                                # every published file and its status
+   php artisan headless:diff pages/Dashboard.vue            # your copy next to the package version
+   php artisan headless:diff pages/Dashboard.vue --reviewed # your copy has what it needs
+   ```
+
+   Commit `resources/js/vendor/headless/published.json`, which records the package version each copy started from.
 
 Translations and the root Blade view can be published with `vendor:publish --tag=headless-lang` and `--tag=headless-views`. The package ships English only; add your language by translating the published files.
 
@@ -373,7 +381,7 @@ php artisan migrate
 npm run build
 ```
 
-`headless:upgrade` publishes the migrations a new version added. Everything you have not published is updated. Changes that need action on your side are listed in `UPGRADE.md` and `CHANGELOG.md`. The package follows semantic versioning: breaking changes to the API, config or swappable classes only happen in major versions.
+`headless:upgrade` publishes the migrations a new version added and names your published files the package has changed since. Everything you have not published is updated. Changes that need action on your side are listed in `UPGRADE.md` and `CHANGELOG.md`. The package follows semantic versioning: breaking changes to the API, config or swappable classes only happen in major versions.
 
 ## Security
 

@@ -3,19 +3,17 @@
 namespace Ssdev\Headless\Console;
 
 use Illuminate\Console\Command;
-use Ssdev\Headless\Installation\ProjectFiles;
+use Ssdev\Headless\Publishing\PublishedFiles;
 
 final class PublishCommand extends Command
 {
-    private const OVERRIDE_DIR = 'resources/js/vendor/headless';
-
     protected $signature = 'headless:publish
         {path : File inside resources/js, e.g. pages/Dashboard.vue}
         {--force : Overwrite an already published file}';
 
     protected $description = 'Copy a single headless frontend file into your project so you can customize it';
 
-    public function handle(ProjectFiles $files): int
+    public function handle(PublishedFiles $published): int
     {
         $path = (string) $this->argument('path');
         $packageJsDir = (string) realpath(__DIR__.'/../../resources/js');
@@ -34,17 +32,17 @@ final class PublishCommand extends Command
         }
 
         $relativePath = str_replace('\\', '/', substr($source, strlen($packageJsDir) + 1));
-        $target = self::OVERRIDE_DIR.'/'.$relativePath;
+        $target = $published->projectPath($relativePath);
 
-        if ($files->exists($target) && ! $this->option('force')) {
+        if ($published->isPublished($relativePath) && ! $this->option('force')) {
             $this->components->error("[{$target}] is already published. Use --force to overwrite.");
 
             return self::FAILURE;
         }
 
-        $files->put($target, (string) file_get_contents($source));
+        $published->publish($relativePath);
 
-        $this->components->info("Published [{$target}]. This copy no longer receives package updates.");
+        $this->components->info("Published [{$target}]. This copy no longer receives package updates; headless:diff shows what it misses.");
 
         return self::SUCCESS;
     }

@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `headless:diff` lists your published frontend files and whether the package changed them since, and compares one with the package version. `headless:publish` records what each copy started from in `resources/js/vendor/headless/published.json`, and `headless:upgrade` names the copies that may miss a change.
+
 ### Security
 
 - Laravel Fortify 1.45 is the minimum, as earlier versions let the login throttle be bypassed with characters the database collation ignores.
