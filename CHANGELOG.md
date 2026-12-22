@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `registration.fields` adds your own fields to the sign-up page and to `auth/register`, each saved to the users column of the same name.
+- `pagination.per_page` and `pagination.max_per_page` set the page size of the users, roles and tenants lists.
 - `headless:diff` lists your published frontend files and whether the package changed them since, and compares one with the package version. `headless:publish` records what each copy started from in `resources/js/vendor/headless/published.json`, and `headless:upgrade` names the copies that may miss a change.
 
 ### Security

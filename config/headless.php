@@ -57,6 +57,16 @@ return [
 
     'registration' => [
         'enabled' => true,
+        // Extra sign-up fields saved to the users column of the same name, e.g.
+        // 'phone' => ['label' => 'Phone', 'type' => 'tel', 'rules' => ['required', 'string', 'max:30']].
+        // A unique rule here would tell visitors which values already have an account.
+        'fields' => [],
+    ],
+
+    // Rows per page of the users, roles and tenants lists, and the most a request may ask for with per_page.
+    'pagination' => [
+        'per_page' => 15,
+        'max_per_page' => 50,
     ],
 
     'email_verification' => true,

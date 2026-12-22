@@ -95,3 +95,13 @@ it('has no roles endpoints without the roles feature', function () {
 
     getJson('/api/v1/users/'.User::factory()->create()->getKey().'/roles')->assertNotFound();
 });
+
+it('pages the list by the configured sizes', function () {
+    config(['headless.pagination' => ['per_page' => 2, 'max_per_page' => 3]]);
+    apiAs(permittedUser('users.view'));
+    User::factory()->count(4)->create();
+
+    getJson('/api/v1/users')->assertOk()->assertJsonPath('meta.per_page', 2);
+    getJson('/api/v1/users?per_page=3')->assertOk()->assertJsonCount(3, 'data');
+    getJson('/api/v1/users?per_page=4')->assertUnprocessable()->assertJsonValidationErrors('per_page');
+});

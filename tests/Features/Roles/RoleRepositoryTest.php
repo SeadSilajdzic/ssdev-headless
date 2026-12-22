@@ -44,7 +44,7 @@ it('counts members and permissions', function () {
 });
 
 it('caps the page size', function () {
-    expect(app(RoleRepository::class)->paginate([], 500)->perPage())->toBe(RoleRepository::MAX_PER_PAGE);
+    expect(app(RoleRepository::class)->paginate([], 500)->perPage())->toBe(50);
 });
 
 it('explains a missing user model instead of guessing the role guard', function () {

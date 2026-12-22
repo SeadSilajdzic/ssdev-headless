@@ -15,13 +15,10 @@ use Ssdev\Headless\Features\Roles\Criteria\RoleCriteria;
 use Ssdev\Headless\Features\Roles\Criteria\SortRoles;
 use Ssdev\Headless\Permissions\GlobalAssignments;
 use Ssdev\Headless\Permissions\PermissionRegistry;
+use Ssdev\Headless\Support\PageSize;
 
 final class RoleRepository
 {
-    public const MAX_PER_PAGE = 50;
-
-    public const DEFAULT_PER_PAGE = 15;
-
     public const MEMBERS_PER_PAGE = 20;
 
     public const MEMBERS_PAGE = 'members_page';
@@ -31,13 +28,14 @@ final class RoleRepository
         private GlobalAssignments $assignments,
         private Repository $config,
         private PermissionRegistry $permissions,
+        private PageSize $pageSize,
     ) {}
 
     /**
      * @param  list<RoleCriteria>  $criteria
      * @return LengthAwarePaginator<int, Role>
      */
-    public function paginate(array $criteria, int $perPage = self::DEFAULT_PER_PAGE): LengthAwarePaginator
+    public function paginate(array $criteria, ?int $perPage = null): LengthAwarePaginator
     {
         $query = $this->query()->withCount(['users' => fn (Builder $members) => $this->assignments->onTable($members, $this->config->get('permission.table_names.model_has_roles')), 'permissions']);
 
@@ -52,7 +50,7 @@ final class RoleRepository
             $query = (new SortRoles(null, null))->apply($query);
         }
 
-        return $query->paginate(min(max($perPage, 1), self::MAX_PER_PAGE));
+        return $query->paginate($this->pageSize->limit($perPage ?? $this->pageSize->default()));
     }
 
     /**
@@ -60,7 +58,7 @@ final class RoleRepository
      */
     public function members(Role $role, string $pageName = 'page', int $perPage = self::MEMBERS_PER_PAGE): LengthAwarePaginator
     {
-        return $this->guard->members($role)->orderBy('name')->orderBy('id')->paginate(min(max($perPage, 1), self::MAX_PER_PAGE), pageName: $pageName);
+        return $this->guard->members($role)->orderBy('name')->orderBy('id')->paginate($this->pageSize->limit($perPage), pageName: $pageName);
     }
 
     /**

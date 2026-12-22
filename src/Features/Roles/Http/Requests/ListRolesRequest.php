@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 use Ssdev\Headless\Features\Roles\Criteria\RoleCriteria;
 use Ssdev\Headless\Features\Roles\Criteria\SearchRolesByName;
 use Ssdev\Headless\Features\Roles\Criteria\SortRoles;
-use Ssdev\Headless\Features\Roles\RoleRepository;
+use Ssdev\Headless\Support\PageSize;
 
 final class ListRolesRequest extends FormRequest
 {
@@ -25,7 +25,7 @@ final class ListRolesRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:100'],
             'sort' => ['nullable', Rule::in(SortRoles::COLUMNS)],
             'direction' => ['nullable', Rule::in(SortRoles::DIRECTIONS)],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.RoleRepository::MAX_PER_PAGE],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.app(PageSize::class)->max()],
         ];
     }
 
@@ -46,7 +46,7 @@ final class ListRolesRequest extends FormRequest
 
     public function perPage(): int
     {
-        return (int) ($this->validated('per_page') ?? RoleRepository::DEFAULT_PER_PAGE);
+        return (int) ($this->validated('per_page') ?? app(PageSize::class)->default());
     }
 
     /**

@@ -63,6 +63,8 @@ Registration and password reset never reveal whether an email has an account. Pa
 - `api.enabled`, `api.prefix`, `api.token_expiration` — turn the JSON API off, move it, or make new tokens expire after a number of minutes.
 - `two_factor.required`, `two_factor.required_for_permissions`, `two_factor.challenge_expiration` — make two-factor authentication mandatory for everyone or for users with one of the listed permissions, and set how many minutes an API sign-in challenge stays valid.
 - `registration.enabled` — turn public sign-up off.
+- `registration.fields` — your own sign-up fields, on the page and in `auth/register`, each saved to the `users` column of the same name (add the column with a migration): `'phone' => ['label' => 'Phone', 'type' => 'tel', 'rules' => ['required', 'string', 'max:30']]`. `type` is an HTML input type. Accounts created from an invitation skip them, so keep the column nullable.
+- `pagination.per_page`, `pagination.max_per_page` — rows per page of the users, roles and tenants lists, and the most `per_page` may ask for.
 - `email_verification` — require a verified email for the dashboard.
 - `honeypot.field` — name of the hidden field that traps bots.
 - `rate_limits` — attempts per minute for login (per email and IP, and per IP), registration, password reset, verification, password checks, email changes, two-factor codes and the API in general.

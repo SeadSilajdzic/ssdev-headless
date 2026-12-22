@@ -8,8 +8,8 @@ use Ssdev\Headless\Features\Tenancy\Criteria\FilterTenantsByStatus;
 use Ssdev\Headless\Features\Tenancy\Criteria\SearchTenants;
 use Ssdev\Headless\Features\Tenancy\Criteria\SortTenants;
 use Ssdev\Headless\Features\Tenancy\Criteria\TenantCriteria;
-use Ssdev\Headless\Features\Tenancy\TenantRepository;
 use Ssdev\Headless\Features\Tenancy\TenantStatus;
+use Ssdev\Headless\Support\PageSize;
 
 final class ListTenantsRequest extends FormRequest
 {
@@ -28,7 +28,7 @@ final class ListTenantsRequest extends FormRequest
             'status' => ['nullable', Rule::enum(TenantStatus::class)],
             'sort' => ['nullable', Rule::in(SortTenants::COLUMNS)],
             'direction' => ['nullable', Rule::in(SortTenants::DIRECTIONS)],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.TenantRepository::MAX_PER_PAGE],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.app(PageSize::class)->max()],
         ];
     }
 
@@ -53,7 +53,7 @@ final class ListTenantsRequest extends FormRequest
 
     public function perPage(): int
     {
-        return (int) ($this->validated('per_page') ?? TenantRepository::DEFAULT_PER_PAGE);
+        return (int) ($this->validated('per_page') ?? app(PageSize::class)->default());
     }
 
     /**
