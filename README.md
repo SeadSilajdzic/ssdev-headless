@@ -294,6 +294,17 @@ Every tenant lives on a subdomain of `tenancy.base_domain`, such as `acme.exampl
 - A suspended tenant shows a suspension page, its API answers 403 and nobody can sign in.
 - User management, roles and teams work inside every tenant and, separately, on the central level: a tenant's admins see and manage only its accounts, roles and teams. Each tenant defines its own roles; the package sets `permission.models.role` to `Ssdev\Headless\Features\Tenancy\TenantRole` and keeps Spatie's permission cache per tenant. With a role model of your own, add `BelongsToTenant` to it. Teams belong to the tenant they were created in.
 
+### A database per tenant
+
+By default all tenants share one database. With `tenancy.separate_databases` set to `true`, every tenant created from then on gets a database of its own on the central connection's server (MySQL, MariaDB, PostgreSQL or SQLite); tenants that exist already stay in the shared one, and both kinds work side by side.
+
+- The database user must be allowed to create and drop databases. Names are `{central database}_tenant_{id}`; `tenancy.database_prefix` replaces everything before the id.
+- Inside such a tenant its database is the default connection, so accounts, roles, teams, API tokens, database sessions and your own models live there. Tenants, queued jobs, failed jobs, the database cache and reset links stay in the central database. A model with a fixed `$connection` keeps using that one.
+- Tenant databases get the same migrations as the central one, so every table exists in both. To run others, list absolute directories in `tenancy.migration_paths`; they must include the package's migrations.
+- **After every `php artisan migrate`, run `php artisan headless:tenants:migrate`.** It migrates each tenant database and adds new permissions. One that fails does not stop the others, and the command then exits with an error. `--tenant=acme` limits it to one tenant.
+- Creating a tenant runs all migrations within the request, so it takes seconds longer. If a step fails, the tenant and its database are removed again.
+- Deleting a tenant drops its database after `TenantDeleting`. Back up tenant databases as well as the central one.
+
 ### Tenants panel
 
 Platform admins manage tenants on the central domain under **Administration → Tenants**. Sign-up on the central domain is closed: central accounts come from `php artisan headless:create-admin`, who gets every permission including `tenants.*`, and from user management invitations. The panel and its API answer 404 on a tenant's host, and `tenants.*` never count inside a tenant, even when given to an account there.

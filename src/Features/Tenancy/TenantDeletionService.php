@@ -29,26 +29,35 @@ final class TenantDeletionService
         private Repository $config,
         private Dispatcher $events,
         private PermissionRegistrar $registrar,
+        private TenantDatabases $databases,
     ) {}
 
     public function delete(User $actor, Tenant $tenant): void
     {
         $tenantId = (int) $tenant->getKey();
         $subdomain = $tenant->subdomain;
+        $ownDatabase = $tenant->database;
         $tenantDirectory = (string) $tenant->execute(fn (): string => $this->isolation->path(''));
 
         $this->database->connection()->transaction(function () use ($tenant): void {
             $tenant->execute(function (Tenant $tenant): void {
                 $this->events->dispatch(new TenantDeleting($tenant));
-                $this->deleteAccounts($tenant);
-                $this->deleteRoles($tenant);
+
+                if (! $tenant->hasOwnDatabase()) {
+                    $this->deleteAccounts($tenant);
+                    $this->deleteRoles($tenant);
+                }
             });
 
             $this->deleteBrokerTokens($tenant);
             $tenant->delete();
         });
 
-        // Removed only after the commit, so a failed deletion never leaves accounts without their files.
+        // Removed only after the commit, so a failed deletion never leaves a tenant without its database or files.
+        if ($ownDatabase !== null) {
+            $this->databases->drop($ownDatabase);
+        }
+
         foreach ($this->disks() as $disk) {
             $this->storage->disk($disk)->deleteDirectory($tenantDirectory);
         }

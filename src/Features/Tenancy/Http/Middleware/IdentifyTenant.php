@@ -7,6 +7,7 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Http\Request;
 use Ssdev\Headless\Features\Tenancy\Tenant;
 use Ssdev\Headless\Features\Tenancy\TenantHosts;
+use Ssdev\Headless\Features\Tenancy\TenantSessions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -17,6 +18,7 @@ final class IdentifyTenant
     public function __construct(
         private TenantHosts $hosts,
         private Repository $config,
+        private TenantSessions $sessions,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -25,6 +27,7 @@ final class IdentifyTenant
 
         if ($this->hosts->isCentral($host) || $request->is(...$this->config->get('headless.tenancy.any_host_paths', []))) {
             Tenant::forgetCurrent();
+            $this->sessions->reconnect();
 
             return $next($request);
         }
@@ -37,6 +40,7 @@ final class IdentifyTenant
         }
 
         $tenant->makeCurrent();
+        $this->sessions->reconnect();
 
         return $next($request);
     }

@@ -41,6 +41,13 @@ return [
         'base_domain' => 'localhost',
         // The platform's own domain, where central accounts sign in; often the base domain itself.
         'central_domain' => 'localhost',
+        // Gives every new tenant a database of its own on the central connection's server; existing tenants stay where they are.
+        // The database user must be allowed to create databases. Run headless:tenants:migrate after every migrate.
+        'separate_databases' => false,
+        // Tenant databases are named by this prefix and the tenant's id; null uses the central database's name and "_tenant_".
+        'database_prefix' => null,
+        // Absolute directories migrated into tenant databases; empty runs the same migrations as the central database.
+        'migration_paths' => [],
         // Lets people sign up inside a tenant; otherwise they join through invitations.
         'registration' => false,
         // Directory on every disk under which each tenant's files are kept apart.

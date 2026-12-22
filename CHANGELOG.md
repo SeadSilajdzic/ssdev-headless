@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- A database per tenant: with `tenancy.separate_databases` new tenants get a database of their own, created, migrated and dropped with the tenant. `headless:tenants:migrate` migrates them all. Off by default, and existing tenants stay in the shared database.
 - Impersonation: with the new `users.impersonate` permission an admin can sign in as another user from the user page and return with one click. Only active users who hold no permission the admin lacks; pages that ask for the password stay closed; blocking the admin, changing their password or signing them out everywhere ends it at once. `ImpersonationStarted` and `ImpersonationEnded` events.
 - `registration.fields` adds your own fields to the sign-up page and to `auth/register`, each saved to the users column of the same name.
 - `pagination.per_page` and `pagination.max_per_page` set the page size of the users, roles and tenants lists.

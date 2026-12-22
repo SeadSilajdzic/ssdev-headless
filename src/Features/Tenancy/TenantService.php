@@ -10,24 +10,28 @@ use Illuminate\Validation\ValidationException;
 use Ssdev\Headless\Features\Tenancy\Events\TenantCreated;
 use Ssdev\Headless\Features\Tenancy\Events\TenantResumed;
 use Ssdev\Headless\Features\Tenancy\Events\TenantSuspended;
+use Throwable;
 
 final class TenantService
 {
     public function __construct(
         private ConnectionInterface $database,
         private TenantOwnerService $owners,
+        private TenantDatabases $databases,
         private Dispatcher $events,
     ) {}
 
     public function create(User $actor, string $name, string $subdomain, string $ownerEmail): Tenant
     {
         try {
-            $tenant = $this->database->transaction(function () use ($name, $subdomain, $ownerEmail): Tenant {
-                $tenant = Tenant::query()->forceCreate(['name' => $name, 'subdomain' => mb_strtolower(trim($subdomain))]);
-                $this->owners->createOwner($tenant, $ownerEmail);
+            $tenant = $this->databases->enabled()
+                ? $this->createWithDatabase($name, $subdomain, $ownerEmail)
+                : $this->database->transaction(function () use ($name, $subdomain, $ownerEmail): Tenant {
+                    $tenant = $this->store($name, $subdomain);
+                    $this->owners->createOwner($tenant, $ownerEmail);
 
-                return $tenant;
-            });
+                    return $tenant;
+                });
         } catch (UniqueConstraintViolationException) {
             // A parallel request took the subdomain after this one's validation passed.
             throw ValidationException::withMessages(['subdomain' => __('headless::tenancy.errors.subdomain_taken')]);
@@ -37,6 +41,34 @@ final class TenantService
         $this->events->dispatch(new TenantCreated($tenant, $actor));
 
         return $tenant;
+    }
+
+    /**
+     * No transaction spans two databases, so a failed step removes what the earlier ones made.
+     */
+    private function createWithDatabase(string $name, string $subdomain, string $ownerEmail): Tenant
+    {
+        $tenant = $this->store($name, $subdomain);
+
+        try {
+            $this->databases->create($tenant);
+            $this->owners->createOwner($tenant, $ownerEmail);
+        } catch (Throwable $exception) {
+            if ($tenant->hasOwnDatabase()) {
+                $this->databases->drop($tenant->database);
+            }
+
+            $tenant->delete();
+
+            throw $exception;
+        }
+
+        return $tenant;
+    }
+
+    private function store(string $name, string $subdomain): Tenant
+    {
+        return Tenant::query()->forceCreate(['name' => $name, 'subdomain' => mb_strtolower(trim($subdomain))]);
     }
 
     public function rename(Tenant $tenant, string $name): void

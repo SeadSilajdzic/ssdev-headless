@@ -19,6 +19,8 @@ final class TenancyModule implements FeatureModule
 
     public const TEAMS_MIGRATION = 'add_tenant_to_teams_table';
 
+    public const DATABASE_MIGRATION = 'store_database_name_on_tenants_table';
+
     public function key(): string
     {
         return Feature::Tenancy->value;
@@ -54,6 +56,7 @@ final class TenancyModule implements FeatureModule
             self::OWNER_TOKENS_MIGRATION => $directory.self::OWNER_TOKENS_MIGRATION.'.php',
             self::ROLES_MIGRATION => $directory.self::ROLES_MIGRATION.'.php',
             self::TEAMS_MIGRATION => $directory.self::TEAMS_MIGRATION.'.php',
+            self::DATABASE_MIGRATION => $directory.self::DATABASE_MIGRATION.'.php',
         ];
     }
 
