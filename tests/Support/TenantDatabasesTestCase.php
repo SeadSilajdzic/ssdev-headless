@@ -31,6 +31,7 @@ abstract class TenantDatabasesTestCase extends AllFeaturesTestCase
                 __DIR__.'/../../database/migrations/crm',
                 __DIR__.'/../../database/migrations/booking',
                 __DIR__.'/../../database/migrations/shop',
+                __DIR__.'/../../database/migrations/cms',
                 __DIR__.'/../../database/migrations/tenancy',
                 InstalledVersions::getInstallPath('laravel/sanctum').'/database/migrations',
                 InstalledVersions::getInstallPath('laravel/fortify').'/database/migrations',

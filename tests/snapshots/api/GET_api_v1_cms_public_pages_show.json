@@ -1,0 +1,13 @@
+{
+    "data": {
+        "title": "string",
+        "slug": "string",
+        "excerpt": "string",
+        "cover": {
+            "url": "string",
+            "alt": "string"
+        },
+        "published_at": "string",
+        "html": "string"
+    }
+}

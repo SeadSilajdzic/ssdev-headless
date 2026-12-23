@@ -1,0 +1,23 @@
+{
+    "data": {
+        "id": "integer",
+        "title": "string",
+        "slug": "string",
+        "status": "string",
+        "published_at": "string",
+        "menu_position": "integer",
+        "excerpt": "string",
+        "body": "string",
+        "cover": {
+            "id": "integer",
+            "name": "string",
+            "alt": "string",
+            "url": "string"
+        },
+        "author": {
+            "id": "integer",
+            "name": "string"
+        },
+        "updated_at": "string"
+    }
+}

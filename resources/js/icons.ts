@@ -6,10 +6,13 @@ import {
     CalendarOff,
     Circle,
     Contact,
+    FileText,
+    Image,
     Key,
     LayoutDashboard,
     List,
     ListTodo,
+    Newspaper,
     Package,
     Shield,
     ShieldCheck,
@@ -50,6 +53,9 @@ const icons: Record<string, Component> = {
     package: Package,
     tag: Tag,
     truck: Truck,
+    'file-text': FileText,
+    newspaper: Newspaper,
+    image: Image,
 };
 
 export function registerNavigationIcon(name: string, icon: Component): void {

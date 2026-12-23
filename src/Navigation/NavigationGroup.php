@@ -8,6 +8,7 @@ enum NavigationGroup: string
     case Crm = 'crm';
     case Booking = 'booking';
     case Shop = 'shop';
+    case Cms = 'cms';
     case Account = 'account';
     case Administration = 'administration';
 }

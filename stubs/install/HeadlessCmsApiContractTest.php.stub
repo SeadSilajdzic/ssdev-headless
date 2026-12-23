@@ -1,0 +1,63 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Ssdev\ApiContracts\Testing\InteractsWithApiContract;
+use Ssdev\Headless\Account\AdminAccess;
+use Ssdev\Headless\Permissions\PermissionSynchronizer;
+use Tests\TestCase;
+
+/**
+ * Snapshots of the ssdev/laravel-headless CMS API as this application serves it.
+ * After an intentional change: API_CONTRACT_UPDATE=1 php artisan test tests/Feature/HeadlessCmsApiContractTest.php
+ */
+class HeadlessCmsApiContractTest extends TestCase
+{
+    use InteractsWithApiContract;
+    use RefreshDatabase;
+
+    public function test_page_and_post_match_contracts(): void
+    {
+        Sanctum::actingAs($this->createAdmin(), ['*']);
+
+        foreach (['pages', 'posts'] as $path) {
+            $id = $this->assertCreatedMatches($path, ['title' => 'About us', 'excerpt' => 'Short', 'body' => 'Hello']);
+
+            $response = $this->putJson($this->url("{$path}/{$id}/publication"));
+            $response->assertOk();
+            $this->assertMatchesApiContract("headless_cms_PUT_{$path}_publication", $response->json());
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     */
+    private function assertCreatedMatches(string $path, array $fields): int
+    {
+        $response = $this->postJson($this->url($path), $fields);
+
+        $response->assertCreated();
+        $this->assertMatchesApiContract("headless_cms_POST_{$path}", $response->json());
+
+        return $response->json('data.id');
+    }
+
+    private function url(string $path): string
+    {
+        return '/'.trim(config('headless.api.prefix'), '/').'/cms/'.$path;
+    }
+
+    private function createAdmin(): Authenticatable
+    {
+        $model = config('auth.providers.users.model');
+        $admin = $model::factory()->create();
+
+        app(PermissionSynchronizer::class)->sync();
+        app(AdminAccess::class)->grant($admin);
+
+        return $admin;
+    }
+}

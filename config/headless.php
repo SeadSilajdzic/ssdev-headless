@@ -109,6 +109,20 @@ return [
         ],
     ],
 
+    'cms' => [
+        // Pages and API routes for visitors; false leaves only the staff pages and their API.
+        'public' => true,
+        'pages_path' => 'pages',
+        'blog_path' => 'blog',
+        'media' => [
+            'disk' => 'public',
+            'directory' => 'media',
+            'max_kilobytes' => 4096,
+            'max_dimension' => 6000,
+            'mimes' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+        ],
+    ],
+
     'registration' => [
         'enabled' => true,
         // Extra sign-up fields saved to the users column of the same name, e.g.

@@ -104,6 +104,7 @@ final class TenantDeletionService
         return array_values(array_unique([
             (string) $this->config->get('headless.avatars.disk'),
             (string) $this->config->get('headless.shop.images.disk', 'public'),
+            (string) $this->config->get('headless.cms.media.disk', 'public'),
             (string) $this->config->get('filesystems.default'),
             ...(array) $this->config->get('headless.tenancy.disks', []),
         ]));

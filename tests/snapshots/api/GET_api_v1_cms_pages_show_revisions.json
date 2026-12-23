@@ -1,0 +1,13 @@
+{
+    "data": [
+        {
+            "id": "integer",
+            "title": "string",
+            "replaced_by": {
+                "id": "integer",
+                "name": "string"
+            },
+            "replaced_at": "string"
+        }
+    ]
+}

@@ -1,0 +1,131 @@
+<?php
+
+return [
+
+    'group' => 'Website',
+
+    'navigation' => [
+        'pages' => 'Pages',
+        'posts' => 'Blog',
+        'media' => 'Images',
+    ],
+
+    'fields' => [
+        'title' => 'Title',
+        'slug' => 'Link',
+        'slug_hint' => 'The last part of the address, such as about-us. Leave it empty in a new one to make it from the title.',
+        'excerpt' => 'Summary',
+        'excerpt_hint' => 'Shown in the list of posts and offered to search engines.',
+        'body' => 'Text',
+        'cover' => 'Main image',
+        'menu_position' => 'Position in the menu',
+        'menu_position_hint' => 'Pages with a number are in the menu, lowest first. Leave it empty to keep the page out.',
+        'status' => 'Status',
+        'author' => 'Author',
+        'updated_at' => 'Changed',
+        'published_at' => 'Published',
+        'alt' => 'Description',
+        'alt_hint' => 'Read out to people who cannot see the image.',
+    ],
+
+    'statuses' => [
+        'draft' => 'Draft',
+        'scheduled' => 'Scheduled',
+        'published' => 'Published',
+    ],
+
+    'pages' => [
+        'title' => 'Pages',
+        'subtitle' => 'Lasting content, such as "About us" or "Contact".',
+        'new' => 'New page',
+        'edit' => 'Edit page',
+        'delete' => 'Delete page',
+    ],
+
+    'posts' => [
+        'title' => 'Blog',
+        'subtitle' => 'News and articles, newest first on the website.',
+        'new' => 'New post',
+        'edit' => 'Edit post',
+        'delete' => 'Delete post',
+    ],
+
+    'entries' => [
+        'search' => 'Search titles and texts',
+        'content' => 'Content',
+        'settings' => 'Link and summary',
+        'open' => 'See it on the website',
+        'preview' => 'Preview',
+        'publication' => 'Publishing',
+        'locked' => 'This is published. You need the permission to publish to change it.',
+        'is_draft' => 'Only people who work on the website can see it.',
+        'is_scheduled' => 'It will be published on :time.',
+        'is_published' => 'Everyone can see it since :time.',
+        'publish_now' => 'Publish now',
+        'publish_later' => 'Publish at a set time',
+        'schedule' => 'Schedule',
+        'unpublish' => 'Turn back into a draft',
+        'save_first' => 'Save your changes before publishing.',
+        'created' => 'Saved as a draft.',
+        'updated' => 'Saved.',
+        'now_published' => 'Published.',
+        'now_scheduled' => 'Scheduled.',
+        'now_draft' => 'It is a draft again.',
+        'restored' => 'Earlier version restored.',
+        'deleted' => 'Deleted.',
+        'delete_title' => 'Delete ":title"?',
+        'delete_description' => 'This cannot be undone. Its earlier versions are deleted too.',
+        'revisions' => 'Earlier versions',
+        'revisions_hint' => 'The last 20 texts that were replaced.',
+        'replaced' => 'Replaced on :time',
+        'replaced_by' => 'Replaced on :time by :name',
+        'restore' => 'Restore',
+        'restore_title' => 'Restore this version?',
+        'restore_description' => 'The current text moves to the earlier versions, so you can bring it back.',
+    ],
+
+    'editor' => [
+        'toolbar' => 'Formatting',
+        'bold' => 'Bold',
+        'italic' => 'Italic',
+        'heading' => 'Heading',
+        'list' => 'List',
+        'quote' => 'Quote',
+        'link' => 'Link',
+        'image' => 'Insert an image',
+        'hint' => 'Formatted with Markdown: **bold**, *italic*, ## heading, - list.',
+        'choose_image' => 'Choose an image',
+        'remove_image' => 'Remove the image',
+        'images_failed' => 'The images did not load. Try again.',
+        'more_images' => 'Search to find older images.',
+    ],
+
+    'media' => [
+        'title' => 'Images',
+        'subtitle' => 'Images for pages and posts.',
+        'search' => 'Search by name or description',
+        'upload' => 'Upload an image',
+        'upload_hint' => ':formats, up to :size KB.',
+        'empty_title' => 'No images yet',
+        'empty_description' => 'Upload the first one, or clear the search.',
+        'created' => 'Image uploaded.',
+        'updated' => 'Description saved.',
+        'deleted' => 'Image deleted.',
+        'delete' => 'Delete',
+        'delete_title' => 'Delete :name?',
+        'delete_description' => 'This cannot be undone. An image that a page or post uses, now or in an earlier version, cannot be deleted.',
+        'errors' => [
+            'in_use' => 'A page or post uses this image, now or in an earlier version.',
+        ],
+    ],
+
+    'public' => [
+        'blog' => 'Blog',
+        'menu' => 'Website menu',
+        'empty_title' => 'No posts yet',
+        'empty_description' => 'Please check back later.',
+        'back' => 'All posts',
+        'preview' => 'This is a preview. Visitors cannot see it yet.',
+    ],
+
+];

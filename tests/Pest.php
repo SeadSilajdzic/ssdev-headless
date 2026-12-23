@@ -17,6 +17,9 @@ use Ssdev\Headless\Api\ApiRoutes;
 use Ssdev\Headless\Features\Booking\Provider;
 use Ssdev\Headless\Features\Booking\ProviderService;
 use Ssdev\Headless\Features\Booking\Service;
+use Ssdev\Headless\Features\Cms\Entry;
+use Ssdev\Headless\Features\Cms\EntryService;
+use Ssdev\Headless\Features\Cms\EntryType;
 use Ssdev\Headless\Features\Crm\Deal;
 use Ssdev\Headless\Features\Crm\DealService;
 use Ssdev\Headless\Features\Crm\Stage;
@@ -39,6 +42,7 @@ use Ssdev\Headless\Permissions\PermissionSynchronizer;
 use Ssdev\Headless\Tests\Fixtures\Permissions\FakePermission;
 use Ssdev\Headless\Tests\Support\AllFeaturesTestCase;
 use Ssdev\Headless\Tests\Support\BookingTestCase;
+use Ssdev\Headless\Tests\Support\CmsTestCase;
 use Ssdev\Headless\Tests\Support\CrmTestCase;
 use Ssdev\Headless\Tests\Support\FixtureProject;
 use Ssdev\Headless\Tests\Support\RolesTestCase;
@@ -91,6 +95,7 @@ uses(CrmTestCase::class, RefreshDatabase::class)->in('Features/Crm');
 
 uses(BookingTestCase::class, RefreshDatabase::class)->in('Features/Booking');
 uses(ShopTestCase::class, RefreshDatabase::class)->in('Features/Shop');
+uses(CmsTestCase::class, RefreshDatabase::class)->in('Features/Cms');
 
 uses(AllFeaturesTestCase::class, RefreshDatabase::class)->in('Features/AllFeatures');
 
@@ -411,4 +416,20 @@ function makeShipping(array $fields = []): ShippingMethod
 function checkoutFields(ShippingMethod $shipping, array $fields = []): array
 {
     return ['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'address' => 'Main 1', 'postal_code' => '71000', 'city' => 'Sarajevo', 'country' => 'Bosnia', 'shipping_method_id' => $shipping->id, 'payment_method' => 'cash_on_delivery', ...$fields];
+}
+
+function cmsAdmin(): User
+{
+    return permittedUser('cms.view', 'cms.edit', 'cms.publish', 'cms.delete');
+}
+
+/**
+ * @param  array<string, mixed>  $fields
+ */
+function makeEntry(EntryType $type, Authenticatable $author, array $fields = [], ?string $publishedAt = null): Entry
+{
+    $service = app(EntryService::class);
+    $entry = $service->create($type, ['title' => 'About us', 'body' => 'Hello', ...$fields], $author);
+
+    return $publishedAt === null ? $entry : $service->publish($entry, now()->parse($publishedAt));
 }
