@@ -1,0 +1,55 @@
+{
+    "data": [
+        {
+            "id": "integer",
+            "name": "string",
+            "slug": "string",
+            "description": "string",
+            "category": {
+                "id": "integer",
+                "name": "string"
+            },
+            "is_active": "boolean",
+            "currency": "string",
+            "variants": [
+                {
+                    "id": "integer",
+                    "name": "string",
+                    "sku": "string",
+                    "price": "string",
+                    "stock": "integer"
+                }
+            ],
+            "images": [
+                {
+                    "id": "integer",
+                    "url": "string"
+                }
+            ],
+            "created_at": "string"
+        }
+    ],
+    "links": {
+        "first": "string",
+        "last": "string",
+        "prev": "null",
+        "next": "null"
+    },
+    "meta": {
+        "current_page": "integer",
+        "from": "integer",
+        "last_page": "integer",
+        "links": [
+            {
+                "url": "null",
+                "label": "string",
+                "page": "null",
+                "active": "boolean"
+            }
+        ],
+        "path": "string",
+        "per_page": "integer",
+        "to": "integer",
+        "total": "integer"
+    }
+}

@@ -11,4 +11,5 @@ enum Feature: string
     case Tenancy = 'tenancy';
     case Crm = 'crm';
     case Booking = 'booking';
+    case Shop = 'shop';
 }

@@ -1,6 +1,6 @@
 # Laravel Headless
 
-An installable Laravel foundation: authentication, user management, roles and permissions, teams, two-factor authentication, multi-tenancy, a CRM and booking — each shipped with a Vue + Inertia UI and a JSON API, plus contract tests for that API in your project.
+An installable Laravel foundation: authentication, user management, roles and permissions, teams, two-factor authentication, multi-tenancy, a CRM, booking and a shop — each shipped with a Vue + Inertia UI and a JSON API, plus contract tests for that API in your project.
 
 The code stays in the package, so security fixes and improvements reach your app through `composer update`. Anything you want to change, you publish and own.
 
@@ -425,6 +425,89 @@ The API is under `/api/v1/booking`; `PUT` replaces the whole record. Times may c
 | `GET`, `DELETE` `public/appointments/{reference}` | none | Shows or cancels the appointment |
 
 `AppointmentBooked`, `AppointmentRescheduled` and `AppointmentCancelled` in `Ssdev\Headless\Features\Booking\Events` carry the appointment, for example to send a text message.
+
+## Shop
+
+Select it in `headless:install` or add it later with `php artisan headless:add shop --migrate`. Customers order on public pages, and staff look after products and orders. It needs no other feature and no extra package.
+
+To open the shop, add a **shipping method** (for pickup in person, one with the price 0) and then **products**. Without a shipping method nobody can order.
+
+- **Customers** open `/shop`, fill a cart and order without an account. A private link in the confirmation email shows the order and its status.
+- **Every product has at least one variant**, such as a size, with its own price, code and stock. An empty stock means it is not counted.
+- **Stock** goes down when an order is placed, in one step in the database, so two customers cannot buy the last piece. Cancelling an order puts the items back, and is final.
+- **Prices always come from the database.** If one changes while a customer fills in the form, the order is refused and the new total is shown.
+- **An order** keeps the names and prices it was placed with when products change or are deleted. Orders cannot be deleted.
+- **Prices include tax.** Set `tax_rate` to show how much of the total it is.
+- Accounts with `shop.orders` get an email about each new order; customers get one when it is placed, shipped or cancelled.
+
+Options in `config/headless.php`, under `shop`:
+
+| Option | Default | |
+| --- | --- | --- |
+| `public` | `true` | The public pages and API; `false` keeps only the staff pages |
+| `path` | `shop` | Address of the public pages |
+| `currency` | `EUR` | The one currency of prices and orders; an order keeps the one it was placed in |
+| `tax_rate` | `null` | Percent of tax included in prices |
+| `payment_methods` | cash on delivery, bank transfer | Classes customers can choose between |
+| `bank_details` | `null` | Shown to customers who pay by bank transfer, which is offered once this is filled in |
+| `notify_staff` | `true` | Emails about new orders to accounts with `shop.orders` |
+| `images` | | Disk, directory, size limits and file types of product images |
+
+A visitor can place `rate_limits.orders` orders a minute (5) per IP address. The options are the same for every tenant.
+
+### Online payments
+
+The package connects to no payment service. Add yours with a class that implements `Ssdev\Headless\Features\Shop\Payments\PaymentMethod`, and list it in `shop.payment_methods`:
+
+```php
+final class CardPayment implements PaymentMethod
+{
+    public function __construct(private PaymentGateway $gateway) {}
+
+    public function key(): string { return 'card'; }
+
+    public function label(): string { return __('Card'); }
+
+    public function isAvailable(): bool { return true; }
+
+    public function instructions(Order $order): ?string { return null; }
+
+    public function isOnline(): bool { return true; }
+
+    // The page of the payment service, for $order->total in $order->currency.
+    public function paymentUrl(Order $order): ?string { return $this->gateway->checkoutUrl($order); }
+}
+```
+
+Customers go there after ordering, and can return to it from their order page until it is paid. When the service confirms the payment to your application, check that the message is genuine and that the amount matches, then call `app(OrderService::class)->markPaid($order)`. Repeated calls change nothing.
+
+### Permissions and API
+
+| Permission | Allows |
+| --- | --- |
+| `shop.view` | Seeing products and shipping methods. The others need it too. |
+| `shop.edit` | Products, their images and categories |
+| `shop.orders` | Seeing and handling orders, with the customers' details |
+| `shop.settings` | Shipping methods |
+
+The API is under `/api/v1/shop`; `PUT` replaces the whole record. Only a variant's `stock` stays as it is when left out, so saving a product does not undo what was sold in the meantime:
+
+| Method and path | Permission | |
+| --- | --- | --- |
+| `GET` `products`, `products/{id}`, `categories`, `shipping` | `shop.view` | The product list takes `search`, `category`, `stock=sold_out`, `sort`, `direction`, `page` and `per_page` |
+| `POST` `products`; `PUT`, `DELETE` `products/{id}` | `shop.edit` | `variants` is a list; send the `id` of those that already exist, as the others are removed |
+| `POST` `products/{id}/images`; `PUT` `products/{id}/images/{image}/first`; `DELETE` `products/{id}/images/{image}` | `shop.edit` | Upload as `image` |
+| `POST` `categories`; `PUT`, `DELETE` `categories/{id}` | `shop.edit` | |
+| `POST` `shipping`; `PUT`, `DELETE` `shipping/{id}` | `shop.settings` | |
+| `GET` `orders`, `orders/{id}` | `shop.orders` | The list takes `search`, `status`, `payment` (`paid`, `unpaid`), `sort`, `direction`, `page` and `per_page` |
+| `PUT` `orders/{id}/status` | `shop.orders` | `new`, `processing`, `shipped`, `completed` or `cancelled` |
+| `POST`, `DELETE` `orders/{id}/payment` | `shop.orders` | Marks the order as paid or not paid |
+| `GET` `public/products`, `public/products/{slug}`, `public/categories`, `public/checkout-options` | none | What customers can buy, and how to ship and pay |
+| `POST` `public/cart` | none | Prices `items`, a list of `variant_id` and `quantity` |
+| `POST` `public/orders` | none | Takes `items`, `name`, `email`, `phone`, `address`, `postal_code`, `city`, `country`, `note`, `shipping_method_id`, `payment_method` and the `total` the customer saw; answers with a `reference` and a `payment_url` |
+| `GET` `public/orders/{reference}`, `POST` `public/orders/{reference}/pay` | none | Shows the order, or answers with the address to pay it at |
+
+`OrderPlaced`, `OrderPaid` and `OrderStatusChanged` in `Ssdev\Headless\Features\Shop\Events` carry the order.
 
 ## Session map
 

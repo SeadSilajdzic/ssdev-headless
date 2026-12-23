@@ -1,0 +1,12 @@
+{
+    "data": [
+        {
+            "id": "integer",
+            "name": "string",
+            "price": "string",
+            "free_from": "string",
+            "currency": "string",
+            "is_active": "boolean"
+        }
+    ]
+}

@@ -1,0 +1,19 @@
+{
+    "data": {
+        "lines": [
+            {
+                "variant_id": "integer",
+                "product": "string",
+                "slug": "string",
+                "variant": "string",
+                "image": "string",
+                "unit_price": "string",
+                "quantity": "integer",
+                "total": "string"
+            }
+        ],
+        "subtotal": "string",
+        "currency": "string",
+        "is_adjusted": "boolean"
+    }
+}
