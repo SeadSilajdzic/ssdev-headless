@@ -6,9 +6,9 @@ import RecordCard from '@headless/components/crm/RecordCard.vue';
 import type { RecordDetail } from '@headless/components/crm/RecordDetails.vue';
 import RelatedRecords from '@headless/components/crm/RelatedRecords.vue';
 import BaseButton from '@headless/components/ui/BaseButton.vue';
+import { useFormat } from '@headless/composables/useFormat';
 import { useTrans } from '@headless/i18n';
 import AppLayout from '@headless/layouts/AppLayout.vue';
-import { formatDate, formatMoney } from '@headless/support/format';
 import type { ActivityType, CrmActivity, CrmCompany, CrmContact, CrmDeal, CrmReference, Paginated, RecordAbilities, SuggestUrls } from '@headless/types/crm';
 
 const props = defineProps<{
@@ -33,6 +33,7 @@ const props = defineProps<{
 }>();
 
 const t = useTrans();
+const { formatDate, formatMoney } = useFormat();
 const dealItems = computed(() => props.deals.map((deal) => ({ id: deal.id, label: deal.title, detail: `${formatMoney(deal.amount, deal.currency)} · ${deal.stage.name}` })));
 const contactItems = computed(() => props.contacts.map((contact) => ({ id: contact.id, label: contact.name, detail: contact.job_title })));
 

@@ -11,10 +11,10 @@ import BaseSelect from '@headless/components/ui/BaseSelect.vue';
 import BaseTable, { type TableColumn } from '@headless/components/ui/BaseTable.vue';
 import EmptyState from '@headless/components/ui/EmptyState.vue';
 import FormField from '@headless/components/ui/FormField.vue';
+import { useFormat } from '@headless/composables/useFormat';
 import { useListFilters, type ListFilters } from '@headless/composables/useListFilters';
 import { useTrans } from '@headless/i18n';
 import AppLayout from '@headless/layouts/AppLayout.vue';
-import { formatDate, formatMoney } from '@headless/support/format';
 import type { CrmDeal, CrmReference, CrmStage, Paginated, RecordAbilities, StageType } from '@headless/types/crm';
 
 const props = defineProps<{
@@ -30,6 +30,7 @@ const props = defineProps<{
 }>();
 
 const t = useTrans();
+const { formatDate, formatMoney } = useFormat();
 const { search, sort, hasFilters, visit, clear, pageUrl, urlWithFilters } = useListFilters(
     () => props.filters,
     () => props.indexUrl,

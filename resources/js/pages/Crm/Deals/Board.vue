@@ -7,10 +7,10 @@ import BaseButton from '@headless/components/ui/BaseButton.vue';
 import BaseCard from '@headless/components/ui/BaseCard.vue';
 import BaseDropdown from '@headless/components/ui/BaseDropdown.vue';
 import BaseDropdownItem from '@headless/components/ui/BaseDropdownItem.vue';
+import { useFormat } from '@headless/composables/useFormat';
 import { useListFilters, type ListFilters } from '@headless/composables/useListFilters';
 import { useTrans } from '@headless/i18n';
 import AppLayout from '@headless/layouts/AppLayout.vue';
-import { formatDate, formatMoney } from '@headless/support/format';
 import type { CrmDeal, CrmReference, CrmStage, RecordAbilities } from '@headless/types/crm';
 
 const props = defineProps<{
@@ -25,6 +25,7 @@ const props = defineProps<{
 }>();
 
 const t = useTrans();
+const { formatDate, formatMoney } = useFormat();
 const dragged = ref<CrmDeal | null>(null);
 const dropStageId = ref<number | null>(null);
 const movingId = ref<number | null>(null);
@@ -120,7 +121,7 @@ function stageListUrl(stage: CrmStage): string {
                         <p class="mt-1 text-xs text-ink-500">{{ formatMoney(column.total, currency) }}</p>
                     </header>
 
-                    <ul class="space-y-2">
+                    <ul class="max-h-[65vh] space-y-2 overflow-y-auto">
                         <li
                             v-for="deal in column.deals"
                             :key="deal.id"

@@ -8,10 +8,10 @@ import BaseCard from '@headless/components/ui/BaseCard.vue';
 import BasePagination from '@headless/components/ui/BasePagination.vue';
 import BaseTable, { type TableColumn } from '@headless/components/ui/BaseTable.vue';
 import EmptyState from '@headless/components/ui/EmptyState.vue';
+import { useFormat } from '@headless/composables/useFormat';
 import { useListFilters, type ListFilters } from '@headless/composables/useListFilters';
 import { useTrans } from '@headless/i18n';
 import AppLayout from '@headless/layouts/AppLayout.vue';
-import { formatDate } from '@headless/support/format';
 import type { CrmContact, CrmReference, Paginated, RecordAbilities } from '@headless/types/crm';
 
 const props = defineProps<{
@@ -24,6 +24,7 @@ const props = defineProps<{
 }>();
 
 const t = useTrans();
+const { formatDate } = useFormat();
 const { search, sort, hasFilters, visit, clear, pageUrl } = useListFilters(
     () => props.filters,
     () => props.indexUrl,

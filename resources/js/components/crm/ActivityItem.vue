@@ -5,8 +5,8 @@ import { ref } from 'vue';
 import BaseBadge from '@headless/components/ui/BaseBadge.vue';
 import BaseButton from '@headless/components/ui/BaseButton.vue';
 import ConfirmDialog from '@headless/components/ui/ConfirmDialog.vue';
+import { useFormat } from '@headless/composables/useFormat';
 import { useTrans } from '@headless/i18n';
-import { formatDate } from '@headless/support/format';
 import type { CrmActivity } from '@headless/types/crm';
 
 const props = defineProps<{ activity: CrmActivity; activitiesUrl: string; canEdit: boolean }>();
@@ -14,6 +14,7 @@ const props = defineProps<{ activity: CrmActivity; activitiesUrl: string; canEdi
 const icons = { note: StickyNote, call: Phone, meeting: CalendarDays, email: Mail, task: ListTodo };
 
 const t = useTrans();
+const { formatDate } = useFormat();
 const busy = ref(false);
 const confirmingDelete = ref(false);
 const url = `${props.activitiesUrl}/${props.activity.id}`;

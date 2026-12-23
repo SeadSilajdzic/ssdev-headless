@@ -10,9 +10,9 @@ import BaseButton from '@headless/components/ui/BaseButton.vue';
 import BaseCard from '@headless/components/ui/BaseCard.vue';
 import BaseSelect from '@headless/components/ui/BaseSelect.vue';
 import FormField from '@headless/components/ui/FormField.vue';
+import { useFormat } from '@headless/composables/useFormat';
 import { useTrans } from '@headless/i18n';
 import AppLayout from '@headless/layouts/AppLayout.vue';
-import { formatDate, formatMoney } from '@headless/support/format';
 import type { ActivityType, CrmActivity, CrmDeal, CrmReference, CrmStage, Paginated, RecordAbilities, SuggestUrls } from '@headless/types/crm';
 
 const props = defineProps<{
@@ -33,6 +33,7 @@ const props = defineProps<{
 }>();
 
 const t = useTrans();
+const { formatDate, formatMoney } = useFormat();
 const moving = ref(false);
 const stageOptions = computed(() => props.stages.map((stage) => ({ value: String(stage.id), label: stage.name })));
 
