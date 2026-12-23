@@ -29,3 +29,7 @@ updates:
     groups:
       npm:
         patterns: ['*']
+    ignore:
+      # vue-tsc cannot load TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
