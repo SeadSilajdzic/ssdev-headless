@@ -5,12 +5,13 @@ use Ssdev\Headless\Features\Crm\Activity;
 use Ssdev\Headless\Features\Crm\ActivityService;
 use Ssdev\Headless\Features\Crm\Company;
 use Ssdev\Headless\Features\Crm\Contact;
-use Ssdev\Headless\Features\Crm\CrmMembers;
+use Ssdev\Headless\Features\Crm\CrmPermission;
 use Ssdev\Headless\Features\Crm\Deal;
 use Ssdev\Headless\Features\Teams\TeamService;
 use Ssdev\Headless\Features\Tenancy\Tenant;
 use Ssdev\Headless\Features\Tenancy\TenantDeletionService;
 use Ssdev\Headless\Features\Tenancy\TenantOwnerPermissions;
+use Ssdev\Headless\Permissions\ActiveMembers;
 use Ssdev\Headless\Permissions\PermissionSynchronizer;
 use Workbench\App\Models\TenantUser;
 
@@ -100,16 +101,16 @@ it('gives nobody the CRM through a role in their own team', function () {
     apiAs($user);
 
     getJson('/api/v1/crm/deals')->assertForbidden();
-    expect(app(CrmMembers::class)->all(TenantUser::factory()->create())->contains($user))->toBeFalse();
+    expect(app(ActiveMembers::class)->with(CrmPermission::View, TenantUser::factory()->create())->contains($user))->toBeFalse();
 });
 
 it('drops blocked people from the owners', function () {
     $blocked = tenantUser($this->acme);
     $this->acme->execute(function () use ($blocked): void {
         app(TenantOwnerPermissions::class)->grant($blocked);
-        expect(app(CrmMembers::class)->all($this->owner))->toHaveCount(2);
+        expect(app(ActiveMembers::class)->with(CrmPermission::View, $this->owner))->toHaveCount(2);
 
         $blocked->forceFill(['blocked_at' => now()])->save();
-        expect(app(CrmMembers::class)->all($this->owner))->toHaveCount(1);
+        expect(app(ActiveMembers::class)->with(CrmPermission::View, $this->owner))->toHaveCount(1);
     });
 });

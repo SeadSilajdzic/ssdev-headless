@@ -1,0 +1,25 @@
+{
+    "data": {
+        "id": "integer",
+        "name": "string",
+        "user": {
+            "id": "integer",
+            "name": "string"
+        },
+        "is_active": "boolean",
+        "services": [
+            {
+                "id": "integer",
+                "name": "string"
+            }
+        ],
+        "hours": [
+            {
+                "weekday": "integer",
+                "starts_at": "string",
+                "ends_at": "string"
+            }
+        ],
+        "created_at": "string"
+    }
+}

@@ -4,15 +4,15 @@ namespace Ssdev\Headless\Features\Crm\Http\Requests;
 
 use Ssdev\Headless\Features\Crm\Company;
 use Ssdev\Headless\Features\Crm\Contact;
-use Ssdev\Headless\Features\Crm\CrmMembers;
-use Ssdev\Headless\Features\Crm\Rules\ExistingRecord;
+use Ssdev\Headless\Permissions\ActiveMembers;
+use Ssdev\Headless\Support\Records\ExistingRecord;
 
 final class SaveContactRequest extends SaveRecordRequest
 {
     /**
      * @return array<string, mixed>
      */
-    public function rules(CrmMembers $members): array
+    public function rules(ActiveMembers $members): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],

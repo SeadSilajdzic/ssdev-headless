@@ -67,6 +67,22 @@ return [
         'currency' => 'EUR',
     ],
 
+    'booking' => [
+        // Working hours and the times people see are in this timezone; null uses app.timezone.
+        'timezone' => null,
+        // Pages and API routes where customers book without an account; false leaves booking to staff.
+        'public' => true,
+        'path' => 'book',
+        // ISO 4217 code of the services' prices.
+        'currency' => 'EUR',
+        // Minutes between two start times a customer is offered.
+        'slot_minutes' => 30,
+        // How long before the start customers may still book, and still cancel.
+        'min_notice_minutes' => 120,
+        'cancel_notice_minutes' => 1440,
+        'max_days_ahead' => 60,
+    ],
+
     'registration' => [
         'enabled' => true,
         // Extra sign-up fields saved to the users column of the same name, e.g.
@@ -101,6 +117,8 @@ return [
         'invitations' => 10,
         'team_invitations' => 10,
         'owner_invitations' => 10,
+        // Bookings a visitor without an account may make, per IP address.
+        'bookings' => 5,
     ],
 
     'session_locations' => [

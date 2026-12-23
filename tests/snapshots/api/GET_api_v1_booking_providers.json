@@ -1,0 +1,50 @@
+{
+    "data": [
+        {
+            "id": "integer",
+            "name": "string",
+            "user": {
+                "id": "integer",
+                "name": "string"
+            },
+            "is_active": "boolean",
+            "services": [
+                {
+                    "id": "integer",
+                    "name": "string"
+                }
+            ],
+            "hours": [
+                {
+                    "weekday": "integer",
+                    "starts_at": "string",
+                    "ends_at": "string"
+                }
+            ],
+            "created_at": "string"
+        }
+    ],
+    "links": {
+        "first": "string",
+        "last": "string",
+        "prev": "null",
+        "next": "null"
+    },
+    "meta": {
+        "current_page": "integer",
+        "from": "integer",
+        "last_page": "integer",
+        "links": [
+            {
+                "url": "null",
+                "label": "string",
+                "page": "null",
+                "active": "boolean"
+            }
+        ],
+        "path": "string",
+        "per_page": "integer",
+        "to": "integer",
+        "total": "integer"
+    }
+}

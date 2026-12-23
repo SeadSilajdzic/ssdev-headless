@@ -7,7 +7,7 @@ use Ssdev\Headless\Features\FeatureModule;
 use Ssdev\Headless\Permissions\PermissionRegistry;
 
 it('offers two-factor authentication, roles, user management, teams, multi-tenancy and the CRM', function () {
-    expect(array_map(fn (FeatureModule $module) => $module->key(), app(FeatureCatalog::class)->modules()))->toBe(['two-factor', 'roles', 'users', 'teams', 'tenancy', 'crm']);
+    expect(array_map(fn (FeatureModule $module) => $module->key(), app(FeatureCatalog::class)->modules()))->toBe(['two-factor', 'roles', 'users', 'teams', 'tenancy', 'crm', 'booking']);
 });
 
 it('keeps role permissions and routes out while the feature is disabled', function () {

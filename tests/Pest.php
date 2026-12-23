@@ -14,6 +14,9 @@ use Laravel\Sanctum\Sanctum;
 use PragmaRX\Google2FA\Google2FA;
 use Spatie\Permission\Models\Role;
 use Ssdev\Headless\Api\ApiRoutes;
+use Ssdev\Headless\Features\Booking\Provider;
+use Ssdev\Headless\Features\Booking\ProviderService;
+use Ssdev\Headless\Features\Booking\Service;
 use Ssdev\Headless\Features\Crm\Deal;
 use Ssdev\Headless\Features\Crm\DealService;
 use Ssdev\Headless\Features\Crm\Stage;
@@ -32,6 +35,7 @@ use Ssdev\Headless\Permissions\PermissionRegistry;
 use Ssdev\Headless\Permissions\PermissionSynchronizer;
 use Ssdev\Headless\Tests\Fixtures\Permissions\FakePermission;
 use Ssdev\Headless\Tests\Support\AllFeaturesTestCase;
+use Ssdev\Headless\Tests\Support\BookingTestCase;
 use Ssdev\Headless\Tests\Support\CrmTestCase;
 use Ssdev\Headless\Tests\Support\FixtureProject;
 use Ssdev\Headless\Tests\Support\RolesTestCase;
@@ -80,6 +84,8 @@ uses(TenancyRolesTestCase::class, RefreshDatabase::class)->in('Features/TenancyR
 uses(TenancyTeamsUsersTestCase::class, RefreshDatabase::class)->in('Features/TenancyTeamsUsers');
 
 uses(CrmTestCase::class, RefreshDatabase::class)->in('Features/Crm');
+
+uses(BookingTestCase::class, RefreshDatabase::class)->in('Features/Booking');
 
 uses(AllFeaturesTestCase::class, RefreshDatabase::class)->in('Features/AllFeatures');
 
@@ -252,6 +258,31 @@ function makeDeal(array $fields = [], ?int $stageId = null): Deal
 function stageOf(StageType $type): Stage
 {
     return app(StageRepository::class)->all()->firstOrFail('type', $type);
+}
+
+function bookingAdmin(): User
+{
+    return permittedUser('booking.view', 'booking.edit', 'booking.delete', 'booking.settings');
+}
+
+/**
+ * @param  array<string, mixed>  $fields
+ */
+function makeService(array $fields = []): Service
+{
+    return Service::query()->create(['name' => 'Haircut', 'duration_minutes' => 60, 'price' => '25.00', ...$fields]);
+}
+
+/**
+ * Someone who works from 09:00 to 12:00 every day.
+ *
+ * @param  array<string, mixed>  $fields
+ */
+function makeProvider(Service $service, array $fields = []): Provider
+{
+    $hours = array_map(fn (int $weekday) => ['weekday' => $weekday, 'starts_at' => '09:00', 'ends_at' => '12:00'], range(1, 7));
+
+    return app(ProviderService::class)->save(new Provider, ['name' => 'Ana', 'is_active' => true, ...$fields], [$service->id], $hours);
 }
 
 function usersAdmin(): User

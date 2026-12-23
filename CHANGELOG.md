@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- A booking feature, off until you add it with `php artisan headless:add booking`: services, providers with working hours and time off, a daily schedule and appointments, each with pages, a JSON API and contract tests. Customers book, see and cancel on a public page without an account, and get emails. `booking.view`, `booking.edit`, `booking.delete` and `booking.settings` permissions, the `booking` options, `rate_limits.bookings`, and `AppointmentBooked`, `AppointmentRescheduled` and `AppointmentCancelled` events. With multi-tenancy every tenant has its own calendar and booking page.
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

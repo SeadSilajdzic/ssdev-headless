@@ -9,10 +9,10 @@ use Ssdev\Headless\Features\Crm\ActivitySubject;
 use Ssdev\Headless\Features\Crm\ActivityType;
 use Ssdev\Headless\Features\Crm\Company;
 use Ssdev\Headless\Features\Crm\Contact;
-use Ssdev\Headless\Features\Crm\CrmMembers;
 use Ssdev\Headless\Features\Crm\CrmPermission;
 use Ssdev\Headless\Features\Crm\Deal;
 use Ssdev\Headless\Features\Crm\Http\Resources\ActivityResource;
+use Ssdev\Headless\Permissions\ActiveMembers;
 
 /**
  * Props the pages of companies, contacts and deals share.
@@ -21,7 +21,7 @@ final class RecordPageProps
 {
     public function __construct(
         private ActivityRepository $activities,
-        private CrmMembers $members,
+        private ActiveMembers $members,
     ) {}
 
     /**
@@ -32,7 +32,7 @@ final class RecordPageProps
     public function form(User $actor): array
     {
         return [
-            'members' => $this->members->options($actor),
+            'members' => $this->members->options(CrmPermission::View, $actor),
             'suggestUrls' => [
                 ActivitySubject::Company->value => route('headless.crm.companies.suggest'),
                 ActivitySubject::Contact->value => route('headless.crm.contacts.suggest'),

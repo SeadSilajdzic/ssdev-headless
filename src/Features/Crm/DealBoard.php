@@ -3,11 +3,11 @@
 namespace Ssdev\Headless\Features\Crm;
 
 use Illuminate\Http\Request;
-use Ssdev\Headless\Features\Crm\Criteria\CrmCriteria;
-use Ssdev\Headless\Features\Crm\Criteria\FilterByColumn;
-use Ssdev\Headless\Features\Crm\Criteria\SortRecords;
 use Ssdev\Headless\Features\Crm\Http\Resources\DealResource;
 use Ssdev\Headless\Features\Crm\Http\Resources\StageResource;
+use Ssdev\Headless\Support\Records\FilterByColumn;
+use Ssdev\Headless\Support\Records\RecordCriteria;
+use Ssdev\Headless\Support\Records\SortRecords;
 
 final class DealBoard
 {
@@ -20,7 +20,7 @@ final class DealBoard
     ) {}
 
     /**
-     * @param  list<CrmCriteria>  $criteria
+     * @param  list<RecordCriteria>  $criteria
      * @return list<array{stage: array<string, mixed>, count: int, total: string, deals: array<mixed>}>
      */
     public function columns(Request $request, array $criteria): array

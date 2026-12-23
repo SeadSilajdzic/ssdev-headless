@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Carbon;
+use Ssdev\Headless\Support\Records\BelongsToUsers;
 
 /**
  * @property int $id

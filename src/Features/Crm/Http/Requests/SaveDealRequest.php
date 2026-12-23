@@ -4,10 +4,10 @@ namespace Ssdev\Headless\Features\Crm\Http\Requests;
 
 use Ssdev\Headless\Features\Crm\Company;
 use Ssdev\Headless\Features\Crm\Contact;
-use Ssdev\Headless\Features\Crm\CrmMembers;
 use Ssdev\Headless\Features\Crm\Deal;
-use Ssdev\Headless\Features\Crm\Rules\ExistingRecord;
 use Ssdev\Headless\Features\Crm\Stage;
+use Ssdev\Headless\Permissions\ActiveMembers;
+use Ssdev\Headless\Support\Records\ExistingRecord;
 
 final class SaveDealRequest extends SaveRecordRequest
 {
@@ -16,7 +16,7 @@ final class SaveDealRequest extends SaveRecordRequest
     /**
      * @return array<string, mixed>
      */
-    public function rules(CrmMembers $members): array
+    public function rules(ActiveMembers $members): array
     {
         return [
             'title' => ['required', 'string', 'max:255'],

@@ -2,7 +2,7 @@
 
 namespace Ssdev\Headless\Features\Crm\Http\Requests;
 
-final class ListContactsRequest extends ListRecordsRequest
+final class ListContactsRequest extends ListOwnedRecordsRequest
 {
     protected function searchColumns(): array
     {
