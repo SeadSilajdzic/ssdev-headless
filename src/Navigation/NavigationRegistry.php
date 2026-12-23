@@ -80,6 +80,6 @@ final class NavigationRegistry
             return false;
         }
 
-        return $currentRoute === $item->route || str_starts_with($currentRoute, $item->route.'.');
+        return $currentRoute === $item->route || str_starts_with($currentRoute, ($item->section ?? $item->route).'.');
     }
 }

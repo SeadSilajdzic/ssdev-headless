@@ -5,20 +5,17 @@ namespace Ssdev\Headless\Features\Users;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\Auth\User;
-use Spatie\Permission\PermissionRegistrar;
 use Ssdev\Headless\Features\Users\Criteria\SortUsers;
 use Ssdev\Headless\Features\Users\Criteria\UserCriteria;
-use Ssdev\Headless\Permissions\GlobalAssignments;
+use Ssdev\Headless\Permissions\PermissionHolders;
 use Ssdev\Headless\Support\PageSize;
 
 final class ManagedUserRepository
 {
     public function __construct(
         private Repository $config,
-        private PermissionRegistrar $registrar,
-        private GlobalAssignments $assignments,
+        private PermissionHolders $holders,
         private PageSize $pageSize,
     ) {}
 
@@ -56,28 +53,10 @@ final class ManagedUserRepository
      */
     public function lockActiveHoldersOf(string $permission): array
     {
-        $query = $this->query();
-        $model = $query->getModel();
-        $tables = $this->config->get('permission.table_names');
-        $morphKey = $this->config->get('permission.column_names.model_morph_key');
-        $permissionIds = fn (QueryBuilder $ids) => $ids->select('id')->from($tables['permissions'])->where('name', $permission);
-
-        return $query
+        return $this->holders->restrict($this->query(), $permission)
             ->whereNull('blocked_at')
-            ->where(fn (Builder $holders) => $holders
-                ->whereIn($model->getQualifiedKeyName(), fn (QueryBuilder $direct) => $this->assignments->onTable($direct
-                    ->select($morphKey)
-                    ->from($tables['model_has_permissions'])
-                    ->whereIn($this->registrar->pivotPermission, $permissionIds)
-                    ->where(GlobalAssignments::MODEL_TYPE, $model->getMorphClass()), $tables['model_has_permissions']))
-                ->orWhereIn($model->getQualifiedKeyName(), fn (QueryBuilder $viaRoles) => $this->assignments->onTable($viaRoles
-                    ->select($tables['model_has_roles'].'.'.$morphKey)
-                    ->from($tables['model_has_roles'])
-                    ->join($tables['role_has_permissions'], $tables['role_has_permissions'].'.'.$this->registrar->pivotRole, '=', $tables['model_has_roles'].'.'.$this->registrar->pivotRole)
-                    ->whereIn($tables['role_has_permissions'].'.'.$this->registrar->pivotPermission, $permissionIds)
-                    ->where($tables['model_has_roles'].'.'.GlobalAssignments::MODEL_TYPE, $model->getMorphClass()), $tables['model_has_roles'])))
             ->lockForUpdate()
-            ->pluck($model->getQualifiedKeyName())
+            ->pluck($this->query()->getModel()->getQualifiedKeyName())
             ->all();
     }
 

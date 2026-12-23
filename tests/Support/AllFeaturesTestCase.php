@@ -18,5 +18,6 @@ abstract class AllFeaturesTestCase extends TenancyTestCase
         parent::defineDatabaseMigrations();
 
         $this->loadMigrationsFrom(__DIR__.'/../../database/migrations/teams');
+        $this->loadMigrationsFrom(__DIR__.'/../../database/migrations/crm');
     }
 }

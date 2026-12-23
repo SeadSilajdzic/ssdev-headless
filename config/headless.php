@@ -62,6 +62,11 @@ return [
         'reserved_subdomains' => ['www', 'admin', 'api', 'app', 'mail', 'ftp', 'smtp', 'imap', 'static', 'assets', 'cdn', 'status', 'help', 'support', 'docs', 'blog'],
     ],
 
+    'crm' => [
+        // ISO 4217 code of every deal's amount. Changing it later does not convert amounts.
+        'currency' => 'EUR',
+    ],
+
     'registration' => [
         'enabled' => true,
         // Extra sign-up fields saved to the users column of the same name, e.g.
