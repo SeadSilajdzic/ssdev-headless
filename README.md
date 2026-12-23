@@ -1,6 +1,6 @@
 # Laravel Headless
 
-An installable Laravel foundation: authentication, user management, roles and permissions, teams, two-factor authentication and multi-tenancy — each shipped with a Vue + Inertia UI and a JSON API, plus contract tests for that API in your project.
+An installable Laravel foundation: authentication, user management, roles and permissions, teams, two-factor authentication, multi-tenancy and a CRM — each shipped with a Vue + Inertia UI and a JSON API, plus contract tests for that API in your project.
 
 The code stays in the package, so security fixes and improvements reach your app through `composer update`. Anything you want to change, you publish and own.
 
@@ -339,6 +339,42 @@ Over the API on the central domain (`auth:sanctum`, same permissions):
 | POST | `tenants/{tenant}/owner-invitation` | send the owner's invitation again |
 
 `Ssdev\Headless\Features\Tenancy\Events\TenantCreated`, `TenantSuspended` and `TenantResumed` carry the tenant and the admin who acted; `TenantDeleted` carries the former tenant's id and subdomain and the admin.
+
+## CRM
+
+Select it in `headless:install` or add it later with `php artisan headless:add crm --migrate`. It adds companies, contacts, deals on a board, and activities: notes, calls, meetings, emails and tasks. It needs no other feature and no extra package.
+
+- **Records belong to the application**, not to a team or to one person: everyone with `crm.view` sees all of them. With multi-tenancy each tenant has its own records and stages, and deleting a tenant deletes them.
+- **An owner** is the person responsible for a company, contact or deal. Only active accounts with `crm.view` can be chosen, so customers who signed up are never listed. When an account is deleted, its records stay without an owner; block an account and it keeps what it has.
+- **Deals** move through stages, by dragging them on the board or from a menu. A stage counts as open, won or lost; moving a deal to a won or lost one records when it closed, and moving it back clears that. The board shows up to 50 deals per stage and adds up all of them; the list has the rest.
+- **Stages** start as Lead, Qualified, Proposal, Negotiation, Won and Lost, and are yours to rename, reorder and add to, up to 20. A stage with deals cannot be deleted, and at least one of each kind remains. What a stage counts as cannot be changed later.
+- **Tasks** have a due date and an assignee; **Tasks** in the menu shows your own open ones first. Activities cannot be edited. Authors with `crm.edit` can delete their own, and `crm.delete` covers everyone's.
+- Deleting a company keeps its contacts and deals, deleting a contact keeps their deals, and a record's activities go with it.
+
+All amounts are in one currency, `crm.currency` in `config/headless.php` (`EUR`). Changing it does not convert amounts.
+
+| Permission | Allows |
+| --- | --- |
+| `crm.view` | Seeing every company, contact, deal, activity and stage. The others need it too. |
+| `crm.edit` | Adding and changing records, moving deals, adding activities and completing tasks |
+| `crm.delete` | Deleting records and anyone's activities |
+| `crm.settings` | Changing the deal stages |
+
+The API is under `/api/v1/crm`; `PUT` replaces the whole record, so a field you leave out becomes empty:
+
+| Method and path | Permission | |
+| --- | --- | --- |
+| `GET`, `POST` `companies`, `contacts`, `deals` | `crm.view`, `crm.edit` | Lists take `search`, `owner` (an id or `me`), `sort`, `direction`, `page` and `per_page`; contacts also `company`; deals also `status` (`open`, `won`, `lost`), `stage`, `company` and `contact` |
+| `GET`, `PUT`, `DELETE` `companies/{id}`, `contacts/{id}`, `deals/{id}` | `crm.view`, `crm.edit`, `crm.delete` | |
+| `PUT` `deals/{id}/stage` | `crm.edit` | Moves the deal; takes `stage_id` |
+| `GET`, `POST` `activities` | `crm.view`, `crm.edit` | `subject_type` (`company`, `contact`, `deal`) and `subject_id` name the record |
+| `DELETE` `activities/{id}` | `crm.edit` or `crm.delete` | |
+| `PUT`, `DELETE` `activities/{id}/completion` | `crm.edit` | Completes or reopens a task |
+| `GET` `tasks` | `crm.view` | Takes `assignee` (an id, `me` or `all`; `me` by default) and `status` (`open` or `completed`) |
+| `GET` `stages` | `crm.view` | |
+| `POST` `stages`, `PUT`, `DELETE` `stages/{id}`, `PUT` `stages/order` | `crm.settings` | The order takes `stages`, a list of ids |
+
+`Ssdev\Headless\Features\Crm\Events\DealStageChanged` carries the deal, the stage it left, the one it entered and the user who moved it, for example to notify someone when a deal is won.
 
 ## Session map
 

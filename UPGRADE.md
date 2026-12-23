@@ -11,6 +11,10 @@ npm run build
 
 `headless:upgrade` publishes the migrations a new version added and leaves the ones you already have alone. Anything else that needs your attention is listed below, per version.
 
+## Upgrading to 1.2
+
+Nothing needs a change. The CRM is off until you run `php artisan headless:add crm --migrate`; then give its permissions to whoever should use it, on the roles page or with `php artisan headless:permissions:grant admin@example.com crm.view`. To use a currency other than the euro, add `'crm' => ['currency' => 'USD']` to `config/headless.php`.
+
 ## Upgrading to 1.1
 
 Run `php artisan headless:upgrade` and `php artisan migrate`. With tenancy on, this adds a `database` column to `tenants`; it stays empty unless you turn on `tenancy.separate_databases`. Nothing else needs a change.
