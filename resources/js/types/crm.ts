@@ -1,3 +1,5 @@
+export type { Paginated, RecordAbilities } from '@headless/types/records';
+
 export interface CrmReference {
     id: number;
     name: string;
@@ -60,16 +62,6 @@ export interface CrmActivity {
     completed_at: string | null;
     can_delete: boolean;
     created_at: string | null;
-}
-
-export interface Paginated<T> {
-    data: T[];
-    meta: { current_page: number; last_page: number; from: number | null; to: number | null; total: number };
-}
-
-export interface RecordAbilities {
-    edit: boolean;
-    delete: boolean;
 }
 
 export interface SuggestUrls {

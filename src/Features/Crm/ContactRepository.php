@@ -5,7 +5,8 @@ namespace Ssdev\Headless\Features\Crm;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Ssdev\Headless\Features\Crm\Criteria\CrmCriteria;
+use Ssdev\Headless\Support\Records\RecordCriteria;
+use Ssdev\Headless\Support\Records\RecordPaginator;
 use Ssdev\Headless\Support\TextSearch;
 
 final class ContactRepository
@@ -15,7 +16,7 @@ final class ContactRepository
     public function __construct(private RecordPaginator $paginator) {}
 
     /**
-     * @param  list<CrmCriteria>  $criteria
+     * @param  list<RecordCriteria>  $criteria
      * @return LengthAwarePaginator<int, Contact>
      */
     public function paginate(array $criteria, ?int $perPage = null): LengthAwarePaginator

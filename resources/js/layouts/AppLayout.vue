@@ -1,35 +1,22 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import AppSidebar from '@headless/components/layout/AppSidebar.vue';
 import AppTopbar from '@headless/components/layout/AppTopbar.vue';
 import MobileNav from '@headless/components/layout/MobileNav.vue';
 import BaseBreadcrumb from '@headless/components/ui/BaseBreadcrumb.vue';
 import ToastViewport from '@headless/components/ui/ToastViewport.vue';
 import ImpersonationBanner from '@headless/components/users/ImpersonationBanner.vue';
-import { useToast } from '@headless/composables/useToast';
+import { useFlashToasts } from '@headless/composables/useFlashToasts';
 import { appSections } from '@headless/support/navigation';
 
 defineProps<{ title: string; breadcrumbs?: { label: string; href?: string }[] }>();
 
 const page = usePage();
-const toast = useToast();
 const menuOpen = ref(false);
 const sections = computed(() => appSections(page.props.headless.navigation));
 
-watch(
-    () => page.props.flash,
-    (flash) => {
-        if (flash?.success) {
-            toast.success(flash.success);
-        }
-
-        if (flash?.error) {
-            toast.error(flash.error);
-        }
-    },
-    { immediate: true },
-);
+useFlashToasts();
 </script>
 
 <template>

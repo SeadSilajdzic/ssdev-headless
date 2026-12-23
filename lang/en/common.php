@@ -4,6 +4,7 @@ return [
 
     'actions' => [
         'save' => 'Save',
+        'edit' => 'Edit',
         'cancel' => 'Cancel',
         'confirm' => 'Confirm',
         'close' => 'Close',
@@ -40,6 +41,14 @@ return [
         'empty' => 'No results found.',
         'sort_ascending' => 'Sort ascending',
         'sort_descending' => 'Sort descending',
+    ],
+
+    'list' => [
+        'search' => 'Search',
+        'all' => 'All',
+        'clear' => 'Clear filters',
+        'empty_title' => 'Nothing here yet',
+        'empty_description' => 'Add the first one, or clear the filters.',
     ],
 
     'upload' => [

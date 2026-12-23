@@ -5,6 +5,7 @@ return [
     'groups' => [
         'main' => 'Main',
         'crm' => 'CRM',
+        'booking' => 'Booking',
         'account' => 'Account',
         'administration' => 'Administration',
     ],

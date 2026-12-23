@@ -5,6 +5,7 @@ namespace Ssdev\Headless\Features\Crm\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Ssdev\Headless\Features\Crm\Deal;
+use Ssdev\Headless\Support\Records\ReferenceResource;
 
 /**
  * @property Deal $resource

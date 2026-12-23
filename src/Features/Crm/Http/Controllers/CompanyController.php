@@ -9,8 +9,6 @@ use Inertia\Response;
 use Ssdev\Headless\Features\Crm\CompanyRepository;
 use Ssdev\Headless\Features\Crm\CompanyService;
 use Ssdev\Headless\Features\Crm\ContactRepository;
-use Ssdev\Headless\Features\Crm\Criteria\FilterByColumn;
-use Ssdev\Headless\Features\Crm\Criteria\SortRecords;
 use Ssdev\Headless\Features\Crm\DealRepository;
 use Ssdev\Headless\Features\Crm\Http\RecordPageProps;
 use Ssdev\Headless\Features\Crm\Http\Requests\ListCompaniesRequest;
@@ -19,9 +17,11 @@ use Ssdev\Headless\Features\Crm\Http\Requests\SuggestRequest;
 use Ssdev\Headless\Features\Crm\Http\Resources\CompanyResource;
 use Ssdev\Headless\Features\Crm\Http\Resources\ContactResource;
 use Ssdev\Headless\Features\Crm\Http\Resources\DealResource;
-use Ssdev\Headless\Features\Crm\Http\Resources\ReferenceResource;
 use Ssdev\Headless\Http\Inertia\HeadlessPage;
 use Ssdev\Headless\Support\Flash;
+use Ssdev\Headless\Support\Records\FilterByColumn;
+use Ssdev\Headless\Support\Records\ReferenceResource;
+use Ssdev\Headless\Support\Records\SortRecords;
 
 final class CompanyController
 {

@@ -3,8 +3,8 @@
 namespace Ssdev\Headless\Features\Crm\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Ssdev\Headless\Features\Crm\Rules\ExistingRecord;
 use Ssdev\Headless\Features\Crm\Stage;
+use Ssdev\Headless\Support\Records\ExistingRecord;
 
 final class MoveDealRequest extends FormRequest
 {

@@ -3,8 +3,9 @@
 namespace Ssdev\Headless\Features\Crm;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Ssdev\Headless\Features\Crm\Criteria\CrmCriteria;
-use Ssdev\Headless\Features\Crm\Criteria\SortRecords;
+use Ssdev\Headless\Support\Records\RecordCriteria;
+use Ssdev\Headless\Support\Records\RecordPaginator;
+use Ssdev\Headless\Support\Records\SortRecords;
 
 final class ActivityRepository
 {
@@ -27,7 +28,7 @@ final class ActivityRepository
     }
 
     /**
-     * @param  list<CrmCriteria>  $criteria
+     * @param  list<RecordCriteria>  $criteria
      * @return LengthAwarePaginator<int, Activity>
      */
     public function tasks(array $criteria, ?int $perPage = null): LengthAwarePaginator

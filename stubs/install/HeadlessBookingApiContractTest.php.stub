@@ -1,0 +1,54 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Ssdev\ApiContracts\Testing\InteractsWithApiContract;
+use Ssdev\Headless\Account\AdminAccess;
+use Ssdev\Headless\Permissions\PermissionSynchronizer;
+use Tests\TestCase;
+
+/**
+ * Snapshots of the ssdev/laravel-headless booking API as this application serves it.
+ * After an intentional change: API_CONTRACT_UPDATE=1 php artisan test tests/Feature/HeadlessBookingApiContractTest.php
+ */
+class HeadlessBookingApiContractTest extends TestCase
+{
+    use InteractsWithApiContract;
+    use RefreshDatabase;
+
+    public function test_appointment_service_and_provider_match_contracts(): void
+    {
+        Sanctum::actingAs($this->createAdmin(), ['*']);
+
+        $service = $this->assertCreatedMatches('services', ['name' => 'Haircut', 'duration_minutes' => 30, 'price' => 25]);
+        $provider = $this->assertCreatedMatches('providers', ['name' => 'Ana', 'services' => [$service], 'hours' => [['weekday' => 1, 'starts_at' => '09:00', 'ends_at' => '17:00']]]);
+        $this->assertCreatedMatches('appointments', ['service_id' => $service, 'provider_id' => $provider, 'starts_at' => now()->addWeek()->format('Y-m-d\TH:00'), 'customer_name' => 'Ada Lovelace', 'customer_email' => 'ada@example.com']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     */
+    private function assertCreatedMatches(string $path, array $fields): int
+    {
+        $response = $this->postJson('/'.trim(config('headless.api.prefix'), '/').'/booking/'.$path, $fields);
+
+        $response->assertCreated();
+        $this->assertMatchesApiContract("headless_booking_POST_{$path}", $response->json());
+
+        return $response->json('data.id');
+    }
+
+    private function createAdmin(): Authenticatable
+    {
+        $model = config('auth.providers.users.model');
+        $admin = $model::factory()->create();
+
+        app(PermissionSynchronizer::class)->sync();
+        app(AdminAccess::class)->grant($admin);
+
+        return $admin;
+    }
+}

@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
+### Added
+
+- A booking feature, off until you add it with `php artisan headless:add booking`: services, providers with working hours and time off, a daily schedule and appointments, each with pages, a JSON API and contract tests. Customers book, see and cancel on a public page without an account, and get emails. `booking.view`, `booking.edit`, `booking.delete` and `booking.settings` permissions, the `booking` options, `rate_limits.bookings`, and `AppointmentBooked`, `AppointmentRescheduled` and `AppointmentCancelled` events. With multi-tenancy every tenant has its own calendar and booking page.
+
 ## [1.2.0] - 2026-12-23
 
 ### Added
@@ -198,7 +204,8 @@ The first stable release. From here on, breaking changes to the API, the config 
 - App, auth and settings layouts, dashboard page and error pages for 403, 404, 419, 429, 500 and 503.
 - Shared Inertia props: authenticated user, navigation, enabled features, translations and flash messages.
 
-[Unreleased]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.0.0...v1.0.1

@@ -27,3 +27,17 @@ export function formatDate(value: string | null, locale: string): string {
     // Chrome and Edge know no month names in some languages, Bosnian among them, and write "2027 M03 1".
     return NAMELESS_MONTH.test(named) ? date.toLocaleDateString(locale, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone }) : named;
 }
+
+/**
+ * A weekday and a short date, for a date without a time.
+ */
+export function formatDay(date: string, locale: string): string {
+    const day = new Date(date);
+    const named = day.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+    return NAMELESS_MONTH.test(named) ? day.toLocaleDateString(locale, { weekday: 'short', month: '2-digit', day: '2-digit', timeZone: 'UTC' }) : named;
+}
+
+export function formatTime(value: string, timeZone: string, locale: string): string {
+    return new Date(value).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone });
+}

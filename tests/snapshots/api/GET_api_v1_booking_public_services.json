@@ -1,0 +1,18 @@
+{
+    "data": [
+        {
+            "id": "integer",
+            "name": "string",
+            "description": "string",
+            "duration_minutes": "integer",
+            "price": "string",
+            "currency": "string",
+            "providers": [
+                {
+                    "id": "integer",
+                    "name": "string"
+                }
+            ]
+        }
+    ]
+}

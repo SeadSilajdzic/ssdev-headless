@@ -1,0 +1,10 @@
+{
+    "data": [
+        {
+            "date": "string",
+            "slots": [
+                "string"
+            ]
+        }
+    ]
+}
