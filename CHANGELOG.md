@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- A CRM feature, off until you add it with `php artisan headless:add crm`: companies, contacts, deals on a board with stages of your own, notes, calls, meetings, emails and tasks, each with pages, a JSON API and contract tests. `crm.view`, `crm.edit`, `crm.delete` and `crm.settings` permissions, the `crm.currency` option and a `DealStageChanged` event. With multi-tenancy every tenant has its own records.
+- `NavigationItem` takes a `section`, the route name prefix of the other pages on which the item stays marked as active.
+
+### Fixed
+
+- Dates on the users, tenants and API tokens pages follow the language of the application. In a browser set to Bosnian, and other languages Chrome and Edge have no month names for, they showed as "2027 M03 1".
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
@@ -187,7 +198,8 @@ The first stable release. From here on, breaking changes to the API, the config 
 - App, auth and settings layouts, dashboard page and error pages for 403, 404, 419, 429, 500 and 503.
 - Shared Inertia props: authenticated user, navigation, enabled features, translations and flash messages.
 
-[Unreleased]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v0.5.2...v1.0.0

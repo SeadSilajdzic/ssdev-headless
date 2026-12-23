@@ -1,0 +1,75 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Ssdev\ApiContracts\Testing\InteractsWithApiContract;
+use Ssdev\Headless\Account\AdminAccess;
+use Ssdev\Headless\Permissions\PermissionSynchronizer;
+use Tests\TestCase;
+
+/**
+ * Snapshots of the ssdev/laravel-headless CRM API as this application serves it.
+ * After an intentional change: API_CONTRACT_UPDATE=1 php artisan test tests/Feature/HeadlessCrmApiContractTest.php
+ */
+class HeadlessCrmApiContractTest extends TestCase
+{
+    use InteractsWithApiContract;
+    use RefreshDatabase;
+
+    public function test_company_matches_contract(): void
+    {
+        $this->assertCreatedMatches('companies', ['name' => 'Acme']);
+    }
+
+    public function test_contact_matches_contract(): void
+    {
+        $this->assertCreatedMatches('contacts', ['name' => 'Ada Lovelace', 'email' => 'ada@example.com']);
+    }
+
+    public function test_deal_matches_contract(): void
+    {
+        $this->assertCreatedMatches('deals', ['title' => 'Website', 'amount' => 1200]);
+    }
+
+    public function test_stages_match_contract(): void
+    {
+        Sanctum::actingAs($this->createAdmin(), ['*']);
+
+        $response = $this->getJson($this->url('stages'));
+
+        $response->assertOk();
+        $this->assertMatchesApiContract('headless_crm_GET_stages', $response->json());
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     */
+    private function assertCreatedMatches(string $path, array $fields): void
+    {
+        Sanctum::actingAs($this->createAdmin(), ['*']);
+
+        $response = $this->postJson($this->url($path), $fields);
+
+        $response->assertCreated();
+        $this->assertMatchesApiContract("headless_crm_POST_{$path}", $response->json());
+    }
+
+    private function createAdmin(): Authenticatable
+    {
+        $model = config('auth.providers.users.model');
+        $admin = $model::factory()->create();
+
+        app(PermissionSynchronizer::class)->sync();
+        app(AdminAccess::class)->grant($admin);
+
+        return $admin;
+    }
+
+    private function url(string $path): string
+    {
+        return '/'.trim(config('headless.api.prefix'), '/').'/crm/'.$path;
+    }
+}

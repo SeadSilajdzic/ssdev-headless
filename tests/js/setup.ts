@@ -113,6 +113,11 @@ globalThis.ResizeObserver ??= class {
     disconnect(): void {}
 };
 
+// jsdom has no layout to scroll; tests of the Vite plugin run without a document.
+if (typeof document !== 'undefined') {
+    Element.prototype.scrollIntoView ??= () => {};
+}
+
 beforeEach(() => {
     page.props = defaultProps();
 

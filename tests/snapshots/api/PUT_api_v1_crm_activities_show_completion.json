@@ -1,0 +1,25 @@
+{
+    "data": {
+        "id": "integer",
+        "type": "string",
+        "body": "string",
+        "subject": {
+            "type": "string",
+            "id": "integer",
+            "name": "string"
+        },
+        "author": {
+            "id": "integer",
+            "name": "string"
+        },
+        "assignee": {
+            "id": "integer",
+            "name": "string"
+        },
+        "due_on": "string",
+        "overdue": "boolean",
+        "completed_at": "string",
+        "can_delete": "boolean",
+        "created_at": "string"
+    }
+}

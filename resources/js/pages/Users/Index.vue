@@ -12,6 +12,7 @@ import BaseSelect from '@headless/components/ui/BaseSelect.vue';
 import BaseTable, { type TableColumn, type TableSort } from '@headless/components/ui/BaseTable.vue';
 import EmptyState from '@headless/components/ui/EmptyState.vue';
 import FormField from '@headless/components/ui/FormField.vue';
+import { useFormat } from '@headless/composables/useFormat';
 import { useTrans } from '@headless/i18n';
 import AppLayout from '@headless/layouts/AppLayout.vue';
 
@@ -59,6 +60,7 @@ const VERIFIED = '1';
 const UNVERIFIED = '0';
 
 const t = useTrans();
+const { formatDate } = useFormat();
 const search = ref(props.filters.search ?? '');
 
 const columns = computed<TableColumn[]>(() => [
@@ -103,10 +105,6 @@ function clearFilters(): void {
 
 function pageUrl(page: number): string {
     return `${props.indexUrl}?${new URLSearchParams(Object.entries(query({ page })).map(([key, value]) => [key, String(value)]))}`;
-}
-
-function formatDate(value: unknown): string {
-    return typeof value === 'string' ? new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 }
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -173,7 +171,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
                 <template #cell-status="{ row }">
                     <UserStatusBadge :status="row.status as UserStatus" />
                 </template>
-                <template #cell-created_at="{ row }">{{ formatDate(row.created_at) }}</template>
+                <template #cell-created_at="{ row }">{{ formatDate(row.created_at as string | null) }}</template>
                 <template #actions="{ row }">
                     <BaseButton :href="`${indexUrl}/${row.id}`" variant="ghost" size="sm" data-test="open-user">
                         {{ can.update ? t('users.actions.edit') : t('users.actions.view') }}

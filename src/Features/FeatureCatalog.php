@@ -2,6 +2,7 @@
 
 namespace Ssdev\Headless\Features;
 
+use Ssdev\Headless\Features\Crm\CrmModule;
 use Ssdev\Headless\Features\Roles\RolesModule;
 use Ssdev\Headless\Features\Teams\TeamsModule;
 use Ssdev\Headless\Features\Tenancy\TenancyModule;
@@ -15,6 +16,6 @@ final class FeatureCatalog
      */
     public function modules(): array
     {
-        return [new TwoFactorModule, new RolesModule, new UsersModule, new TeamsModule, new TenancyModule];
+        return [new TwoFactorModule, new RolesModule, new UsersModule, new TeamsModule, new TenancyModule, new CrmModule];
     }
 }
