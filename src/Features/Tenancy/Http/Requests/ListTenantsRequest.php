@@ -57,7 +57,7 @@ final class ListTenantsRequest extends FormRequest
     }
 
     /**
-     * @return array{search: ?string, status: ?string, sort: ?string, direction: ?string}
+     * @return array{search: ?string, status: ?string, sort: ?string, direction: ?string, per_page: ?int}
      */
     public function filters(): array
     {
@@ -66,6 +66,7 @@ final class ListTenantsRequest extends FormRequest
             'status' => $this->validated('status'),
             'sort' => $this->validated('sort'),
             'direction' => $this->validated('direction'),
+            'per_page' => $this->filled('per_page') ? $this->perPage() : null,
         ];
     }
 }

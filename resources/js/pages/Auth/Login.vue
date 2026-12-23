@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import HoneypotField from '@headless/components/auth/HoneypotField.vue';
 import BaseAlert from '@headless/components/ui/BaseAlert.vue';
 import BaseButton from '@headless/components/ui/BaseButton.vue';
@@ -24,6 +24,9 @@ const trap = ref('');
 const withHoneypot = useHoneypot(trap);
 const form = useForm({ email: '', password: '', remember: false });
 
+// Also set by a redirect, e.g. when a block ended the session, which never reaches the form.
+const emailError = computed(() => form.errors.email ?? usePage().props.errors.email);
+
 function submit(): void {
     form.transform(withHoneypot).post(props.loginUrl, { onFinish: () => form.reset('password') });
 }
@@ -36,7 +39,7 @@ function submit(): void {
         <form class="space-y-5" novalidate @submit.prevent="submit">
             <HoneypotField v-model="trap" />
 
-            <FormField v-slot="{ id, describedBy, invalid }" :label="t('auth.fields.email')" :error="form.errors.email" required>
+            <FormField v-slot="{ id, describedBy, invalid }" :label="t('auth.fields.email')" :error="emailError" required>
                 <BaseInput :id="id" v-model="form.email" type="email" autocomplete="username" :invalid="invalid" :aria-describedby="describedBy" />
             </FormField>
 

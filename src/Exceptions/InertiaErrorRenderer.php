@@ -45,7 +45,7 @@ final class InertiaErrorRenderer
 
         try {
             // Unmatched routes never pass through the web middleware, so the page brings its own shared props.
-            return $this->pages->render($request, 'Errors/Error', ['status' => $status], $status);
+            return $this->pages->render($request, 'Errors/Error', ['status' => $status, 'homeUrl' => route('headless.dashboard', absolute: false)], $status);
         } catch (Throwable) {
             // The error page must never break error handling itself, e.g. while the database is down.
             return $response;

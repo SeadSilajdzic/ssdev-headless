@@ -4,7 +4,7 @@ import { ArrowLeft } from '@lucide/vue';
 import BaseButton from '@headless/components/ui/BaseButton.vue';
 import { useTrans } from '@headless/i18n';
 
-const props = defineProps<{ status: number }>();
+const props = defineProps<{ status: number; homeUrl: string }>();
 
 const t = useTrans();
 </script>
@@ -19,7 +19,7 @@ const t = useTrans();
             <h1 class="mt-4 font-display text-3xl font-bold">{{ t(`errors.${props.status}.title`) }}</h1>
             <p class="mt-3 text-ink-500">{{ t(`errors.${props.status}.description`) }}</p>
             <div class="mt-8 flex justify-center">
-                <BaseButton href="/">
+                <BaseButton :href="homeUrl">
                     <ArrowLeft class="h-4 w-4" aria-hidden="true" />
                     {{ t('errors.back_home') }}
                 </BaseButton>

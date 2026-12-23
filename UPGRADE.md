@@ -15,6 +15,7 @@ npm run build
 
 Run `php artisan headless:upgrade` and `php artisan migrate`. With tenancy on, this adds a `database` column to `tenants`; it stays empty unless you turn on `tenancy.separate_databases`. Nothing else needs a change.
 
+- Your `config/headless.php` lacks the new options, and they stay off until you add them: `registration.fields`, `tenancy.separate_databases`, `tenancy.database_prefix` and `tenancy.migration_paths`. The page sizes in `pagination` apply without it. Copy what you need from the package's `config/headless.php`.
 - `users.impersonate` is a new permission nobody has yet. To use it, run `php artisan headless:permissions:sync` and give it from the console: `php artisan headless:permissions:grant admin@example.com users.impersonate`.
 - Copies of `layouts/AppLayout.vue` and `layouts/AuthLayout.vue` need `<ImpersonationBanner />`, or an admin signed in as another user has no button to return and can only log out. A copy of `pages/Users/Show.vue` needs the new button.
 
