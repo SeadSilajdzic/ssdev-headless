@@ -4,6 +4,7 @@ use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia;
 use Ssdev\Headless\Features\Booking\Appointment;
 use Ssdev\Headless\Features\Booking\BookingModule;
+use Ssdev\Headless\Features\Booking\TimeOff;
 use Ssdev\Headless\Support\Flash;
 
 use function Pest\Laravel\actingAs;
@@ -68,7 +69,7 @@ it('saves services, providers and time off from the pages', function () {
     get(route('headless.booking.providers.edit', $ana->id))->assertInertia(fn (AssertableInertia $page) => $page->has('provider.hours', 7));
     $this->put(route('headless.booking.providers.update', $ana->id), ['name' => 'Ana M.'])->assertSessionHasNoErrors();
     $this->post(route('headless.booking.time-off.store'), ['starts_at' => '2027-05-01T00:00', 'ends_at' => '2027-05-02T00:00'])->assertSessionHasNoErrors();
-    $this->delete(route('headless.booking.time-off.destroy', 1))->assertSessionHas(Flash::SUCCESS);
+    $this->delete(route('headless.booking.time-off.destroy', TimeOff::query()->sole()->id))->assertSessionHas(Flash::SUCCESS);
     $this->delete(route('headless.booking.services.destroy', $service->id))->assertRedirect(route('headless.booking.services.index'));
     $this->delete(route('headless.booking.providers.destroy', $ana->id))->assertRedirect(route('headless.booking.providers.index'));
 });
