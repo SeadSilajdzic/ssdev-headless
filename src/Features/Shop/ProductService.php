@@ -3,12 +3,13 @@
 namespace Ssdev\Headless\Features\Shop;
 
 use Illuminate\Database\ConnectionInterface;
+use Ssdev\Headless\Support\Records\UniqueSlug;
 
 final class ProductService
 {
     public function __construct(
         private ProductImages $images,
-        private Slugs $slugs,
+        private UniqueSlug $slugs,
         private ConnectionInterface $database,
     ) {}
 
@@ -21,7 +22,7 @@ final class ProductService
         return $this->database->transaction(function () use ($product, $fields, $variants): Product {
             // Without an address the product keeps the one it has, as customers may have saved it.
             $address = $fields['slug'] ?? $product->slug ?? $fields['name'];
-            $product->fill([...$fields, 'slug' => $this->slugs->unique(Product::class, $address, 'product', $product->id)]);
+            $product->fill([...$fields, 'slug' => $this->slugs->make(Product::class, $address, 'product', $product->id)]);
             $product->save();
             $this->saveVariants($product, $variants);
 

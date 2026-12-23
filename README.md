@@ -1,6 +1,6 @@
 # Laravel Headless
 
-An installable Laravel foundation: authentication, user management, roles and permissions, teams, two-factor authentication, multi-tenancy, a CRM, booking and a shop — each shipped with a Vue + Inertia UI and a JSON API, plus contract tests for that API in your project.
+An installable Laravel foundation: authentication, user management, roles and permissions, teams, two-factor authentication, multi-tenancy, a CRM, booking, a shop and a CMS — each shipped with a Vue + Inertia UI and a JSON API, plus contract tests for that API in your project.
 
 The code stays in the package, so security fixes and improvements reach your app through `composer update`. Anything you want to change, you publish and own.
 
@@ -508,6 +508,51 @@ The API is under `/api/v1/shop`; `PUT` replaces the whole record. Only a variant
 | `GET` `public/orders/{reference}`, `POST` `public/orders/{reference}/pay` | none | Shows the order, or answers with the address to pay it at |
 
 `OrderPlaced`, `OrderPaid` and `OrderStatusChanged` in `Ssdev\Headless\Features\Shop\Events` carry the order.
+
+## CMS
+
+Select it in `headless:install` or add it later with `php artisan headless:add cms --migrate`. Staff write pages and blog posts, and visitors read them without an account. It needs no other feature and no extra package.
+
+- **Pages** (`/pages/about-us`) hold lasting content; those with a menu position are in the menu of the website. **Posts** are listed on `/blog`, newest first.
+- **Texts are Markdown.** HTML in a text is shown as text, and unsafe links are dropped.
+- **A new entry is a draft.** Publish it at once or at a set time; a scheduled entry appears by itself, without a queue or scheduler. People with `cms.view` can preview it at its public address, where everyone else gets a 404.
+- **The last 20 texts that were replaced** are kept, and can be restored.
+- **Images** are uploaded once and used in any text as `![](media:12)` or as the main image. An image that a text uses, now or in an earlier version, cannot be deleted.
+- Visitors do not see who wrote an entry.
+
+Images are stored on the `public` disk, so run `php artisan storage:link` once. Uploaded images are public, also while the text that uses them is a draft.
+
+Options in `config/headless.php`, under `cms`:
+
+| Option | Default | |
+| --- | --- | --- |
+| `public` | `true` | The public pages and API; `false` keeps only the staff pages and their API |
+| `pages_path` | `pages` | Address of pages |
+| `blog_path` | `blog` | Address of the blog |
+| `media` | | Disk, directory, size limits and file types of images |
+
+### Permissions and API
+
+| Permission | Allows |
+| --- | --- |
+| `cms.view` | Seeing entries, drafts included, and images. The others need it too. |
+| `cms.edit` | Writing drafts, uploading and describing images |
+| `cms.publish` | Publishing and taking back; together with `cms.edit`, changing what is published or scheduled |
+| `cms.delete` | Deleting entries and images |
+
+The API is under `/api/v1/cms`; `PUT` replaces the whole entry, except that its `slug` stays when left out. `posts` has the same endpoints as `pages`:
+
+| Method and path | Permission | |
+| --- | --- | --- |
+| `GET` `pages`, `pages/{id}`, `pages/{id}/revisions` | `cms.view` | The list takes `search`, `status` (`draft`, `scheduled`, `published`), `sort`, `direction`, `page` and `per_page` |
+| `POST` `pages`; `PUT` `pages/{id}` | `cms.edit` | `title`, `slug`, `excerpt`, `body`, `cover_id` and `menu_position` |
+| `POST` `pages/{id}/revisions/{revision}/restore` | `cms.edit` | |
+| `PUT`, `DELETE` `pages/{id}/publication` | `cms.publish` | Publishes now or at `published_at`, or turns the entry back into a draft |
+| `DELETE` `pages/{id}` | `cms.delete` | |
+| `GET` `media` | `cms.view` | The list takes `search`, `sort`, `direction`, `page` and `per_page` |
+| `POST` `media`; `PUT` `media/{id}` | `cms.edit` | Upload as `image`; `alt` describes it |
+| `DELETE` `media/{id}` | `cms.delete` | |
+| `GET` `public/menu`, `public/pages/{slug}`, `public/posts`, `public/posts/{slug}` | none | Only what is published, with the text as `html` |
 
 ## Session map
 

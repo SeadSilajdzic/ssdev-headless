@@ -11,6 +11,10 @@ npm run build
 
 `headless:upgrade` publishes the migrations a new version added and leaves the ones you already have alone. Anything else that needs your attention is listed below, per version.
 
+## Upgrading to 1.5
+
+Nothing needs a change. The CMS is off until you run `php artisan headless:add cms --migrate`; then give its permissions to whoever should use it. Turning it on also opens the public addresses `/blog` and `/pages/{link}`. If your application already uses them, set `cms.blog_path` and `cms.pages_path` in `config/headless.php`, or `cms.public` to `false` to keep only the staff pages and their API.
+
 ## Upgrading to 1.4
 
 Nothing needs a change. The shop is off until you run `php artisan headless:add shop --migrate`; then give its permissions to whoever should use it. Turning it on also opens the public shop at `/shop`. If your application already uses that path, set `shop.path` in `config/headless.php`, or `shop.public` to `false` to keep only the staff pages.

@@ -2,23 +2,18 @@
 
 namespace Ssdev\Headless\Features\Shop;
 
-use Illuminate\Contracts\Config\Repository;
-use Illuminate\Contracts\Filesystem\Factory;
-use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
-use RuntimeException;
-use Ssdev\Headless\Support\Isolation;
+use Ssdev\Headless\Support\Images\ImageStore;
 
-final class ProductImages
+final class ProductImages extends ImageStore
 {
     public const MAX_IMAGES = 10;
 
-    public function __construct(
-        private Factory $storage,
-        private Repository $config,
-        private Isolation $isolation,
-    ) {}
+    protected function settings(): string
+    {
+        return 'headless.shop.images';
+    }
 
     public function add(Product $product, UploadedFile $file): Image
     {
@@ -26,14 +21,7 @@ final class ProductImages
             throw ValidationException::withMessages(['image' => __('headless::shop.products.errors.image_limit', ['max' => self::MAX_IMAGES])]);
         }
 
-        // store() names the file after a random hash and the extension guessed from its content.
-        $path = $file->store($this->isolation->path($this->setting('directory')), $this->setting('disk'));
-
-        if ($path === false) {
-            throw new RuntimeException('The image could not be stored.');
-        }
-
-        return $product->images()->create(['path' => $path, 'position' => (int) $product->images()->max('position') + 1]);
+        return $product->images()->create(['path' => $this->store($file), 'position' => (int) $product->images()->max('position') + 1]);
     }
 
     public function makeFirst(Product $product, Image $image): void
@@ -51,17 +39,9 @@ final class ProductImages
         $this->discard([$image->path]);
     }
 
-    /**
-     * @param  list<string>  $paths
-     */
-    public function discard(array $paths): void
-    {
-        $this->disk()->delete($paths);
-    }
-
     public function url(Image $image): string
     {
-        return $this->disk()->url($image->path);
+        return $this->urlOf($image->path);
     }
 
     /**
@@ -69,38 +49,6 @@ final class ProductImages
      */
     public function constraints(): array
     {
-        return [
-            'accept' => array_map(fn (string $extension) => '.'.$extension, $this->mimes()),
-            'maxKilobytes' => $this->maxKilobytes(),
-            'max' => self::MAX_IMAGES,
-        ];
-    }
-
-    /**
-     * @return list<string>
-     */
-    public function mimes(): array
-    {
-        return array_values($this->config->get('headless.shop.images.mimes', []));
-    }
-
-    public function maxKilobytes(): int
-    {
-        return (int) $this->config->get('headless.shop.images.max_kilobytes');
-    }
-
-    public function maxDimension(): int
-    {
-        return (int) $this->config->get('headless.shop.images.max_dimension');
-    }
-
-    private function disk(): Filesystem
-    {
-        return $this->storage->disk($this->setting('disk'));
-    }
-
-    private function setting(string $key): string
-    {
-        return (string) $this->config->get("headless.shop.images.{$key}");
+        return [...$this->limits(), 'max' => self::MAX_IMAGES];
     }
 }
