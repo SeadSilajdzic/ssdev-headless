@@ -10,11 +10,15 @@ import {
     LayoutDashboard,
     List,
     ListTodo,
+    Package,
     Shield,
     ShieldCheck,
+    ShoppingBag,
     SlidersHorizontal,
     Smartphone,
     SquareKanban,
+    Tag,
+    Truck,
     User,
     UserCog,
     UserRound,
@@ -42,6 +46,10 @@ const icons: Record<string, Component> = {
     'calendar-off': CalendarOff,
     list: List,
     'user-round': UserRound,
+    'shopping-bag': ShoppingBag,
+    package: Package,
+    tag: Tag,
+    truck: Truck,
 };
 
 export function registerNavigationIcon(name: string, icon: Component): void {

@@ -1,5 +1,8 @@
 <?php
 
+use Ssdev\Headless\Features\Shop\Payments\BankTransfer;
+use Ssdev\Headless\Features\Shop\Payments\CashOnDelivery;
+
 return [
 
     'features' => [],
@@ -83,6 +86,29 @@ return [
         'max_days_ahead' => 60,
     ],
 
+    'shop' => [
+        // Pages and API routes where customers order without an account; false leaves only the staff pages.
+        'public' => true,
+        'path' => 'shop',
+        // ISO 4217 code; every price and order is in this one currency.
+        'currency' => 'EUR',
+        // Prices include tax. A rate in percent, such as 17, shows how much of an order's total it is; null shows nothing.
+        'tax_rate' => null,
+        // Classes implementing Ssdev\Headless\Features\Shop\Payments\PaymentMethod.
+        'payment_methods' => [CashOnDelivery::class, BankTransfer::class],
+        // Account holder, IBAN and so on; paying by bank transfer is offered once this is filled in.
+        'bank_details' => null,
+        // Emails every new order to the accounts with shop.orders.
+        'notify_staff' => true,
+        'images' => [
+            'disk' => 'public',
+            'directory' => 'shop',
+            'max_kilobytes' => 4096,
+            'max_dimension' => 6000,
+            'mimes' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+        ],
+    ],
+
     'registration' => [
         'enabled' => true,
         // Extra sign-up fields saved to the users column of the same name, e.g.
@@ -119,6 +145,8 @@ return [
         'owner_invitations' => 10,
         // Bookings a visitor without an account may make, per IP address.
         'bookings' => 5,
+        // Orders a visitor without an account may place, per IP address.
+        'orders' => 5,
     ],
 
     'session_locations' => [

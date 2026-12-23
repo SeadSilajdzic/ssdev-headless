@@ -26,6 +26,14 @@ final class ActiveMembers
      */
     public function with(HeadlessPermission $permission, User $actor): Collection
     {
+        return $this->holding($permission)->push($actor)->unique(fn (User $user) => $user->getKey())->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    public function holding(HeadlessPermission $permission): Collection
+    {
         /** @var class-string<User> $model */
         $model = $this->config->get('auth.providers.users.model');
         $query = $this->holders->restrict($model::query(), (string) $permission->value);
@@ -34,7 +42,7 @@ final class ActiveMembers
             $query->whereNull('blocked_at');
         }
 
-        return $query->get()->push($actor)->unique(fn (User $user) => $user->getKey())->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+        return $query->get();
     }
 
     /**

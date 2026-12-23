@@ -11,6 +11,10 @@ npm run build
 
 `headless:upgrade` publishes the migrations a new version added and leaves the ones you already have alone. Anything else that needs your attention is listed below, per version.
 
+## Upgrading to 1.4
+
+Nothing needs a change. The shop is off until you run `php artisan headless:add shop --migrate`; then give its permissions to whoever should use it. Turning it on also opens the public shop at `/shop`. If your application already uses that path, set `shop.path` in `config/headless.php`, or `shop.public` to `false` to keep only the staff pages.
+
 ## Upgrading to 1.3
 
 Nothing needs a change. Booking is off until you run `php artisan headless:add booking --migrate`; then give its permissions to whoever should use it. Turning it on also opens the public booking page at `/book`. If your application already uses that path, set `booking.path` in `config/headless.php`, or `booking.public` to `false` to leave booking to staff.

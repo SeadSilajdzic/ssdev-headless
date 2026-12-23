@@ -1,9 +1,9 @@
 {
     "name": "ssdev/laravel-headless",
-    "description": "Installable Laravel foundation with authentication, teams, roles, 2FA, multi-tenancy, a CRM and booking, shipped with a Vue + Inertia UI and a JSON API.",
+    "description": "Installable Laravel foundation with authentication, teams, roles, 2FA, multi-tenancy, a CRM, booking and a shop, shipped with a Vue + Inertia UI and a JSON API.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["laravel", "inertia", "vue", "starter-kit", "multi-tenancy", "teams", "two-factor", "crm", "booking"],
+    "keywords": ["laravel", "inertia", "vue", "starter-kit", "multi-tenancy", "teams", "two-factor", "crm", "booking", "shop"],
     "authors": [
         {
             "name": "Sead Silajdzic"

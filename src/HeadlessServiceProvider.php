@@ -41,7 +41,7 @@ use Ssdev\Headless\Translations\HeadlessTranslations;
 class HeadlessServiceProvider extends ServiceProvider
 {
     // Features whose texts are in a language file of the same name, sent to the browser only while they are on.
-    private const FEATURE_TEXTS = [Feature::Crm->value, Feature::Booking->value];
+    private const FEATURE_TEXTS = [Feature::Crm->value, Feature::Booking->value, Feature::Shop->value];
 
     public function register(): void
     {
