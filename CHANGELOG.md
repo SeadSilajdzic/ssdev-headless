@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- A shop feature, off until you add it with `php artisan headless:add shop`: products with variants, stock and images, categories, shipping methods and orders, each with pages, a JSON API and contract tests. Customers browse, fill a cart and order on public pages without an account, and get emails. Cash on delivery and bank transfer are built in; your own classes add online payments. `shop.view`, `shop.edit`, `shop.orders` and `shop.settings` permissions, the `shop` options, `rate_limits.orders`, and `OrderPlaced`, `OrderPaid` and `OrderStatusChanged` events. With multi-tenancy every tenant has its own shop.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

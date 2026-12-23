@@ -1,0 +1,59 @@
+{
+    "data": [
+        {
+            "id": "integer",
+            "number": "integer",
+            "status": "string",
+            "paid_at": "string",
+            "customer_name": "string",
+            "email": "string",
+            "phone": "string",
+            "address": "string",
+            "postal_code": "string",
+            "city": "string",
+            "country": "string",
+            "note": "string",
+            "shipping_method": "string",
+            "payment_method": "string",
+            "currency": "string",
+            "subtotal": "string",
+            "shipping": "string",
+            "tax": "string",
+            "total": "string",
+            "lines": [
+                {
+                    "product_name": "string",
+                    "variant_name": "string",
+                    "sku": "string",
+                    "unit_price": "string",
+                    "quantity": "integer",
+                    "total": "string"
+                }
+            ],
+            "created_at": "string"
+        }
+    ],
+    "links": {
+        "first": "string",
+        "last": "string",
+        "prev": "null",
+        "next": "null"
+    },
+    "meta": {
+        "current_page": "integer",
+        "from": "integer",
+        "last_page": "integer",
+        "links": [
+            {
+                "url": "null",
+                "label": "string",
+                "page": "null",
+                "active": "boolean"
+            }
+        ],
+        "path": "string",
+        "per_page": "integer",
+        "to": "integer",
+        "total": "integer"
+    }
+}

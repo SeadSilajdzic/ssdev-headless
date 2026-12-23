@@ -1,0 +1,65 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Laravel\Sanctum\Sanctum;
+use Ssdev\ApiContracts\Testing\InteractsWithApiContract;
+use Ssdev\Headless\Account\AdminAccess;
+use Ssdev\Headless\Permissions\PermissionSynchronizer;
+use Tests\TestCase;
+
+/**
+ * Snapshots of the ssdev/laravel-headless shop API as this application serves it.
+ * After an intentional change: API_CONTRACT_UPDATE=1 php artisan test tests/Feature/HeadlessShopApiContractTest.php
+ */
+class HeadlessShopApiContractTest extends TestCase
+{
+    use InteractsWithApiContract;
+    use RefreshDatabase;
+
+    public function test_category_product_and_shipping_match_contracts(): void
+    {
+        Notification::fake();
+        Sanctum::actingAs($this->createAdmin(), ['*']);
+
+        $category = $this->assertCreatedMatches('categories', ['name' => 'Clothes']);
+        $product = $this->assertCreatedMatches('products', ['name' => 'Shirt', 'category_id' => $category, 'variants' => [['name' => 'M', 'price' => 20, 'stock' => 5]]]);
+        $this->assertCreatedMatches('shipping', ['name' => 'Courier', 'price' => 5]);
+
+        $response = $this->getJson($this->url("products/{$product}"));
+        $response->assertOk();
+        $this->assertMatchesApiContract('headless_shop_GET_products_show', $response->json());
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     */
+    private function assertCreatedMatches(string $path, array $fields): int
+    {
+        $response = $this->postJson($this->url($path), $fields);
+
+        $response->assertCreated();
+        $this->assertMatchesApiContract("headless_shop_POST_{$path}", $response->json());
+
+        return $response->json('data.id');
+    }
+
+    private function url(string $path): string
+    {
+        return '/'.trim(config('headless.api.prefix'), '/').'/shop/'.$path;
+    }
+
+    private function createAdmin(): Authenticatable
+    {
+        $model = config('auth.providers.users.model');
+        $admin = $model::factory()->create();
+
+        app(PermissionSynchronizer::class)->sync();
+        app(AdminAccess::class)->grant($admin);
+
+        return $admin;
+    }
+}

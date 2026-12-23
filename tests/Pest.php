@@ -24,6 +24,9 @@ use Ssdev\Headless\Features\Crm\StageRepository;
 use Ssdev\Headless\Features\Crm\StageType;
 use Ssdev\Headless\Features\FeatureModule;
 use Ssdev\Headless\Features\FeatureRegistry;
+use Ssdev\Headless\Features\Shop\Product;
+use Ssdev\Headless\Features\Shop\ProductService;
+use Ssdev\Headless\Features\Shop\ShippingMethod;
 use Ssdev\Headless\Features\Tenancy\Tenant;
 use Ssdev\Headless\Features\Tenancy\TenantPermission;
 use Ssdev\Headless\Features\Tenancy\TenantService;
@@ -39,6 +42,7 @@ use Ssdev\Headless\Tests\Support\BookingTestCase;
 use Ssdev\Headless\Tests\Support\CrmTestCase;
 use Ssdev\Headless\Tests\Support\FixtureProject;
 use Ssdev\Headless\Tests\Support\RolesTestCase;
+use Ssdev\Headless\Tests\Support\ShopTestCase;
 use Ssdev\Headless\Tests\Support\TeamsRolesTestCase;
 use Ssdev\Headless\Tests\Support\TeamsTestCase;
 use Ssdev\Headless\Tests\Support\TeamsUsersTestCase;
@@ -86,6 +90,7 @@ uses(TenancyTeamsUsersTestCase::class, RefreshDatabase::class)->in('Features/Ten
 uses(CrmTestCase::class, RefreshDatabase::class)->in('Features/Crm');
 
 uses(BookingTestCase::class, RefreshDatabase::class)->in('Features/Booking');
+uses(ShopTestCase::class, RefreshDatabase::class)->in('Features/Shop');
 
 uses(AllFeaturesTestCase::class, RefreshDatabase::class)->in('Features/AllFeatures');
 
@@ -379,4 +384,31 @@ function apiAs(Authenticatable $user, array $abilities = ['*']): Authenticatable
     Sanctum::actingAs($user, $abilities);
 
     return $user;
+}
+
+function shopAdmin(): User
+{
+    return permittedUser('shop.view', 'shop.edit', 'shop.orders', 'shop.settings');
+}
+
+/**
+ * @param  array<string, mixed>  $fields
+ * @param  list<array<string, mixed>>  $variants
+ */
+function makeProduct(array $fields = [], array $variants = [['price' => '20.00', 'stock' => 5]]): Product
+{
+    return app(ProductService::class)->save(new Product, ['name' => 'Shirt', 'is_active' => true, ...$fields], $variants)->load('variants');
+}
+
+function makeShipping(array $fields = []): ShippingMethod
+{
+    return ShippingMethod::query()->create(['name' => 'Courier', 'price' => '5.00', 'is_active' => true, ...$fields]);
+}
+
+/**
+ * @return array<string, mixed> what a customer fills in at checkout
+ */
+function checkoutFields(ShippingMethod $shipping, array $fields = []): array
+{
+    return ['name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'address' => 'Main 1', 'postal_code' => '71000', 'city' => 'Sarajevo', 'country' => 'Bosnia', 'shipping_method_id' => $shipping->id, 'payment_method' => 'cash_on_delivery', ...$fields];
 }

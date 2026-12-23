@@ -6,6 +6,7 @@ return [
         'main' => 'Main',
         'crm' => 'CRM',
         'booking' => 'Booking',
+        'shop' => 'Shop',
         'account' => 'Account',
         'administration' => 'Administration',
     ],

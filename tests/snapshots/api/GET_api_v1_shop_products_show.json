@@ -1,0 +1,30 @@
+{
+    "data": {
+        "id": "integer",
+        "name": "string",
+        "slug": "string",
+        "description": "string",
+        "category": {
+            "id": "integer",
+            "name": "string"
+        },
+        "is_active": "boolean",
+        "currency": "string",
+        "variants": [
+            {
+                "id": "integer",
+                "name": "string",
+                "sku": "string",
+                "price": "string",
+                "stock": "integer"
+            }
+        ],
+        "images": [
+            {
+                "id": "integer",
+                "url": "string"
+            }
+        ],
+        "created_at": "string"
+    }
+}

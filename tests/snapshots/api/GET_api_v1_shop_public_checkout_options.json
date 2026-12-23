@@ -1,0 +1,19 @@
+{
+    "data": {
+        "currency": "string",
+        "shipping_methods": [
+            {
+                "id": "integer",
+                "name": "string",
+                "price": "string",
+                "free_from": "string"
+            }
+        ],
+        "payment_methods": [
+            {
+                "key": "string",
+                "label": "string"
+            }
+        ]
+    }
+}

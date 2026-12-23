@@ -1,0 +1,20 @@
+{
+    "data": {
+        "name": "string",
+        "slug": "string",
+        "description": "string",
+        "category": "string",
+        "currency": "string",
+        "variants": [
+            {
+                "id": "integer",
+                "name": "string",
+                "price": "string",
+                "in_stock": "boolean"
+            }
+        ],
+        "images": [
+            "string"
+        ]
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "data": {
+        "id": "integer",
+        "number": "integer",
+        "status": "string",
+        "paid_at": "string",
+        "customer_name": "string",
+        "email": "string",
+        "phone": "string",
+        "address": "string",
+        "postal_code": "string",
+        "city": "string",
+        "country": "string",
+        "note": "string",
+        "shipping_method": "string",
+        "payment_method": "string",
+        "currency": "string",
+        "subtotal": "string",
+        "shipping": "string",
+        "tax": "string",
+        "total": "string",
+        "lines": [
+            {
+                "product_name": "string",
+                "variant_name": "string",
+                "sku": "string",
+                "unit_price": "string",
+                "quantity": "integer",
+                "total": "string"
+            }
+        ],
+        "created_at": "string"
+    }
+}
