@@ -18,7 +18,7 @@ final class TenantResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $owner = $this->resource->owner;
+        $owner = $this->resource->ownerAccount();
 
         return [
             'id' => $this->resource->id,

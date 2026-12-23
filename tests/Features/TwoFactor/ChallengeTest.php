@@ -148,3 +148,12 @@ it('keeps the intended url on the same host', function () {
 
     post(route('two-factor.login.store'), ['code' => currentOtp($user)])->assertRedirect(route('headless.dashboard'));
 });
+
+it('shows the limit under the recovery code when that is the field in use', function () {
+    config(['headless.rate_limits.two_factor' => 1]);
+    startChallenge(enabledTwoFactorUser());
+
+    post(route('two-factor.login.store'), ['recovery_code' => 'wrong']);
+
+    post(route('two-factor.login.store'), ['recovery_code' => 'wrong'])->assertSessionHasErrors('recovery_code')->assertSessionDoesntHaveErrors('code');
+});

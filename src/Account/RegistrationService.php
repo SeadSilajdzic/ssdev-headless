@@ -38,7 +38,7 @@ final class RegistrationService
 
         try {
             // The savepoint keeps an outer PostgreSQL transaction usable when a parallel request took the email first.
-            $user = $this->database->transaction(fn () => $this->users->create(['name' => $data->name, 'email' => $data->email, 'password' => $password]));
+            $user = $this->database->transaction(fn () => $this->users->create([...$data->extra, 'name' => $data->name, 'email' => $data->email, 'password' => $password]));
         } catch (UniqueConstraintViolationException) {
             $this->notifyExistingAccount($data->email);
 

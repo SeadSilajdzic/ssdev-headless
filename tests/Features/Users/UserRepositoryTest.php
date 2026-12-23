@@ -20,7 +20,7 @@ use Workbench\App\Models\User;
  */
 function listedUserEmails(array $criteria): array
 {
-    return app(ManagedUserRepository::class)->paginate($criteria, ManagedUserRepository::MAX_PER_PAGE)->getCollection()->pluck('email')->all();
+    return app(ManagedUserRepository::class)->paginate($criteria, 50)->getCollection()->pluck('email')->all();
 }
 
 it('searches users by name and email', function () {
@@ -93,7 +93,7 @@ it('sorts newest first by default and by whitelisted columns only', function () 
 });
 
 it('caps the page size', function () {
-    expect(app(ManagedUserRepository::class)->paginate([], 500)->perPage())->toBe(ManagedUserRepository::MAX_PER_PAGE);
+    expect(app(ManagedUserRepository::class)->paginate([], 500)->perPage())->toBe(50);
 });
 
 it('leaves deleted users out', function () {

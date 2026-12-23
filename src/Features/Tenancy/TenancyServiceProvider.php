@@ -17,6 +17,7 @@ use Ssdev\Headless\Features\FeatureRegistry;
 use Ssdev\Headless\Features\Teams\Team;
 use Ssdev\Headless\Features\Tenancy\Auth\TenantPasswordBrokerManager;
 use Ssdev\Headless\Features\Tenancy\Auth\TenantRedirectHost;
+use Ssdev\Headless\Features\Tenancy\Console\MigrateTenantsCommand;
 use Ssdev\Headless\Features\Tenancy\Events\TenantDeleting;
 use Ssdev\Headless\Features\Tenancy\Http\Middleware\EnsureCentralLevel;
 use Ssdev\Headless\Features\Tenancy\Http\Middleware\EnsureSessionMatchesTenant;
@@ -26,6 +27,7 @@ use Ssdev\Headless\Features\Tenancy\Listeners\DeleteTenantTeams;
 use Ssdev\Headless\Features\Tenancy\Queue\KeepQueuedJobsInTheirTenantAction;
 use Ssdev\Headless\Features\Tenancy\Tasks\ForceTenantRootUrl;
 use Ssdev\Headless\Features\Tenancy\Tasks\SwitchPermissionCache;
+use Ssdev\Headless\Features\Tenancy\Tasks\SwitchTenantDatabase;
 use Ssdev\Headless\Features\Tenancy\Tasks\SwitchTenantRegistration;
 use Ssdev\Headless\Navigation\NavigationGroup;
 use Ssdev\Headless\Navigation\NavigationItem;
@@ -54,8 +56,9 @@ final class TenancyServiceProvider extends ServiceProvider
             'multitenancy.tenant_model' => Tenant::class,
             // IdentifyTenant finds the tenant, so Spatie's own lookup while booting stays off.
             'multitenancy.tenant_finder' => null,
+            // The database comes first, as the other tasks may read from it.
             // The rate limiter keeps the cache store it started with, so its keys are kept apart through TenantIsolation instead.
-            'multitenancy.switch_tenant_tasks' => [PrefixCacheTask::class, SwitchPermissionCache::class, ForceTenantRootUrl::class, SwitchTenantRegistration::class],
+            'multitenancy.switch_tenant_tasks' => [SwitchTenantDatabase::class, PrefixCacheTask::class, SwitchPermissionCache::class, ForceTenantRootUrl::class, SwitchTenantRegistration::class],
             'multitenancy.queues_are_tenant_aware_by_default' => true,
             'multitenancy.actions.make_queue_tenant_aware_action' => KeepQueuedJobsInTheirTenantAction::class,
             // The central level has its own administrators; SwitchTenantRegistration opens sign-up per tenant.
@@ -77,9 +80,14 @@ final class TenancyServiceProvider extends ServiceProvider
         $this->app->extend('auth.password', fn (PasswordBrokerManager $manager, Application $app) => new TenantPasswordBrokerManager($app));
     }
 
-    public function boot(HttpKernel $kernel, OwnerInvitationRateLimit $rateLimit, NavigationRegistry $navigation, FeatureRegistry $features, Dispatcher $events): void
+    public function boot(TenantConnections $connections, HttpKernel $kernel, OwnerInvitationRateLimit $rateLimit, NavigationRegistry $navigation, FeatureRegistry $features, Dispatcher $events): void
     {
+        $connections->pinCentral();
         $rateLimit->register();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([MigrateTenantsCommand::class]);
+        }
 
         // Global, so the application's own routes run in the tenant too; after TrustProxies, so a proxied host counts.
         if ($kernel instanceof Kernel) {

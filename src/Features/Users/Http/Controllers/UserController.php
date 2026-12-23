@@ -16,6 +16,7 @@ use Ssdev\Headless\Features\Users\AccessRevoker;
 use Ssdev\Headless\Features\Users\Http\Requests\ListUsersRequest;
 use Ssdev\Headless\Features\Users\Http\Requests\SaveUserRequest;
 use Ssdev\Headless\Features\Users\Http\Resources\ManagedUserResource;
+use Ssdev\Headless\Features\Users\ImpersonationService;
 use Ssdev\Headless\Features\Users\ManagedUserRepository;
 use Ssdev\Headless\Features\Users\UserInvitationService;
 use Ssdev\Headless\Features\Users\UserPermission;
@@ -34,6 +35,7 @@ final class UserController
         private RoleRepository $roles,
         private RoleService $roleService,
         private AccessRevoker $access,
+        private ImpersonationService $impersonation,
     ) {}
 
     public function index(ListUsersRequest $request): Response
@@ -84,6 +86,7 @@ final class UserController
                 'block' => $actor->can(UserPermission::Block->value),
                 'delete' => $actor->can(UserPermission::Delete->value),
                 'invite' => $actor->can(UserPermission::Create->value),
+                'impersonate' => $this->impersonation->allows($actor, $managed, $request->session()),
                 'manageRoles' => $rolesEnabled && $actor->can(RolePermission::Manage->value),
             ],
             'roles' => $rolesEnabled && $actor->can(RolePermission::View->value) ? $this->roleChoices($actor, $managed) : null,
@@ -94,6 +97,7 @@ final class UserController
             'invitationUrl' => route('headless.users.invitation.store', $managed->getKey()),
             'passwordResetUrl' => route('headless.users.password-reset.store', $managed->getKey()),
             'sessionsUrl' => route('headless.users.sessions.destroy', $managed->getKey()),
+            'impersonationUrl' => route('headless.users.impersonation.store', $managed->getKey()),
             'deleteUrl' => route('headless.users.destroy', $managed->getKey()),
         ]);
     }

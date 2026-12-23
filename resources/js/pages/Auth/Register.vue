@@ -11,12 +11,19 @@ import { useHoneypot } from '@headless/composables/useHoneypot';
 import { useTrans } from '@headless/i18n';
 import AuthLayout from '@headless/layouts/AuthLayout.vue';
 
-const props = defineProps<{ submitUrl: string; loginUrl: string }>();
+interface RegistrationField {
+    name: string;
+    label: string;
+    type: string;
+    required: boolean;
+}
+
+const props = withDefaults(defineProps<{ submitUrl: string; loginUrl: string; fields?: RegistrationField[] }>(), { fields: () => [] });
 
 const t = useTrans();
 const trap = ref('');
 const withHoneypot = useHoneypot(trap);
-const form = useForm({ name: '', email: '', password: '' });
+const form = useForm<Record<string, string>>({ name: '', email: '', password: '', ...Object.fromEntries(props.fields.map((field) => [field.name, ''])) });
 
 function submit(): void {
     form.transform(withHoneypot).post(props.submitUrl, { onFinish: () => form.reset('password') });
@@ -34,6 +41,17 @@ function submit(): void {
 
             <FormField v-slot="{ id, describedBy, invalid }" :label="t('auth.fields.email')" :error="form.errors.email" required>
                 <BaseInput :id="id" v-model="form.email" type="email" autocomplete="email" :invalid="invalid" :aria-describedby="describedBy" />
+            </FormField>
+
+            <FormField
+                v-for="field in fields"
+                :key="field.name"
+                v-slot="{ id, describedBy, invalid }"
+                :label="field.label"
+                :error="form.errors[field.name]"
+                :required="field.required"
+            >
+                <BaseInput :id="id" v-model="form[field.name]" :type="field.type" :name="field.name" :invalid="invalid" :aria-describedby="describedBy" />
             </FormField>
 
             <FormField v-slot="{ id, describedBy, invalid }" :label="t('auth.fields.password')" :error="form.errors.password" required>

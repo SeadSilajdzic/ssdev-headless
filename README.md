@@ -63,6 +63,8 @@ Registration and password reset never reveal whether an email has an account. Pa
 - `api.enabled`, `api.prefix`, `api.token_expiration` — turn the JSON API off, move it, or make new tokens expire after a number of minutes.
 - `two_factor.required`, `two_factor.required_for_permissions`, `two_factor.challenge_expiration` — make two-factor authentication mandatory for everyone or for users with one of the listed permissions, and set how many minutes an API sign-in challenge stays valid.
 - `registration.enabled` — turn public sign-up off.
+- `registration.fields` — your own sign-up fields, on the page and in `auth/register`, each saved to the `users` column of the same name (add the column with a migration): `'phone' => ['label' => 'Phone', 'type' => 'tel', 'rules' => ['required', 'string', 'max:30']]`. `type` is an HTML input type. Accounts created from an invitation skip them, so keep the column nullable.
+- `pagination.per_page`, `pagination.max_per_page` — rows per page of the users, roles and tenants lists, and the most `per_page` may ask for.
 - `email_verification` — require a verified email for the dashboard.
 - `honeypot.field` — name of the hidden field that traps bots.
 - `rate_limits` — attempts per minute for login (per email and IP, and per IP), registration, password reset, verification, password checks, email changes, two-factor codes and the API in general.
@@ -218,11 +220,13 @@ Select it in `headless:install` or add it later with `php artisan headless:add u
 | `users.update` | change the name and email, send a password reset link, sign someone out everywhere (needs the `database` session driver) |
 | `users.block` | block and unblock |
 | `users.delete` | delete |
+| `users.impersonate` | sign in as another user |
 
 - **Invitations.** An admin enters a name and an email; the person gets a link to choose their own password, so nobody else ever knows it. The link works once, only for that email, and expires after `users.invitation_expire_minutes` (a week); sending it again replaces the old one. Invitations are limited by `rate_limits.invitations` per minute; on the pages, changing a user and sending a password reset link count towards the same limit, because each can send mail.
 - **Blocking** signs the person out everywhere at once, revokes their API tokens and ends "remember me". They cannot sign in again, on the web or over the API, until someone unblocks them.
 - **Deleting** is a soft delete: the account stays in the database, cannot sign in and keeps its email taken. Deleting your own account from the profile page still removes it for good.
 - Nobody can block or delete themselves. The last active user with `users.block` cannot be deleted, and with roles on, neither can the last member of the last role that manages roles.
+- **Signing in as a user** opens the application as that person sees it, with a banner to return to your own account. It works only for active users who hold no permission you lack, in any team, so it never adds permissions. Your password confirmation does not carry over, so whatever asks for the password (email, password, two-factor, API tokens, administration, deleting the account) stays closed; everything else is done as that user. It ends at once when you are blocked, lose the permission, change your password or are signed out everywhere, and is not available over the API.
 - With roles on, the user page also shows the user's roles; people with `roles.manage` can change those they fully hold.
 
 Over the API (`auth:sanctum`, same permissions):
@@ -240,7 +244,7 @@ Over the API (`auth:sanctum`, same permissions):
 | DELETE | `users/{user}/sessions` | sign out everywhere |
 | GET, PUT | `users/{user}/roles` | the user's roles; set them with `roles` (role ids), and send `known_roles` (the ids you last read) to get a 422 instead of overwriting someone else's change. Only with roles on |
 
-`Ssdev\Headless\Features\Users\Events\UserInvited`, `UserBlocked`, `UserUnblocked` and `UserDeleted` carry the user and the admin who acted.
+`Ssdev\Headless\Features\Users\Events\UserInvited`, `UserBlocked`, `UserUnblocked`, `UserDeleted`, `ImpersonationStarted` and `ImpersonationEnded` carry the user and the admin who acted. Log the last two if you need a record of who acted as whom; `ImpersonationEnded` does not fire when the session just expires.
 
 ## Teams
 
@@ -289,6 +293,17 @@ Every tenant lives on a subdomain of `tenancy.base_domain`, such as `acme.exampl
 - Sign-up inside a tenant is off; turn it on with `tenancy.registration`.
 - A suspended tenant shows a suspension page, its API answers 403 and nobody can sign in.
 - User management, roles and teams work inside every tenant and, separately, on the central level: a tenant's admins see and manage only its accounts, roles and teams. Each tenant defines its own roles; the package sets `permission.models.role` to `Ssdev\Headless\Features\Tenancy\TenantRole` and keeps Spatie's permission cache per tenant. With a role model of your own, add `BelongsToTenant` to it. Teams belong to the tenant they were created in.
+
+### A database per tenant
+
+By default all tenants share one database. With `tenancy.separate_databases` set to `true`, every tenant created from then on gets a database of its own on the central connection's server (MySQL, MariaDB, PostgreSQL or SQLite); tenants that exist already stay in the shared one, and both kinds work side by side.
+
+- The database user must be allowed to create and drop databases. Names are `{central database}_tenant_{id}`; `tenancy.database_prefix` replaces everything before the id.
+- Inside such a tenant its database is the default connection, so accounts, roles, teams, API tokens, database sessions and your own models live there. Tenants, queued jobs, failed jobs, the database cache and reset links stay in the central database. A model with a fixed `$connection` keeps using that one.
+- Tenant databases get the same migrations as the central one, so every table exists in both. To run others, list absolute directories in `tenancy.migration_paths`; they must include the package's migrations.
+- **After every `php artisan migrate`, run `php artisan headless:tenants:migrate`.** It migrates each tenant database and adds new permissions. One that fails does not stop the others, and the command then exits with an error. `--tenant=acme` limits it to one tenant.
+- Creating a tenant runs all migrations within the request, so it takes seconds longer. If a step fails, the tenant and its database are removed again.
+- Deleting a tenant drops its database after `TenantDeleting`. Back up tenant databases as well as the central one.
 
 ### Tenants panel
 
@@ -360,7 +375,15 @@ From the lightest touch to the heaviest:
    php artisan headless:publish pages/Dashboard.vue
    ```
 
-   The copy lands in `resources/js/vendor/headless/` and replaces the package version everywhere it is used. A published file no longer receives package updates.
+   The copy lands in `resources/js/vendor/headless/` and replaces the package version everywhere it is used. A published file no longer receives package updates, security fixes included, so after an update check what your copies miss:
+
+   ```bash
+   php artisan headless:diff                                # every published file and its status
+   php artisan headless:diff pages/Dashboard.vue            # your copy next to the package version
+   php artisan headless:diff pages/Dashboard.vue --reviewed # your copy has what it needs
+   ```
+
+   Commit `resources/js/vendor/headless/published.json`, which records the package version each copy started from.
 
 Translations and the root Blade view can be published with `vendor:publish --tag=headless-lang` and `--tag=headless-views`. The package ships English only; add your language by translating the published files.
 
@@ -373,7 +396,7 @@ php artisan migrate
 npm run build
 ```
 
-`headless:upgrade` publishes the migrations a new version added. Everything you have not published is updated. Changes that need action on your side are listed in `UPGRADE.md` and `CHANGELOG.md`. The package follows semantic versioning: breaking changes to the API, config or swappable classes only happen in major versions.
+`headless:upgrade` publishes the migrations a new version added and names your published files the package has changed since. Everything you have not published is updated. Changes that need action on your side are listed in `UPGRADE.md` and `CHANGELOG.md`. The package follows semantic versioning: breaking changes to the API, config or swappable classes only happen in major versions.
 
 ## Security
 

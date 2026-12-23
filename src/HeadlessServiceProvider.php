@@ -15,6 +15,7 @@ use Ssdev\Headless\Auth\RateLimits;
 use Ssdev\Headless\Auth\RedirectHost;
 use Ssdev\Headless\Console\AddCommand;
 use Ssdev\Headless\Console\CreateAdminCommand;
+use Ssdev\Headless\Console\DiffCommand;
 use Ssdev\Headless\Console\GrantPermissionsCommand;
 use Ssdev\Headless\Console\InstallCommand;
 use Ssdev\Headless\Console\PublishCommand;
@@ -29,6 +30,7 @@ use Ssdev\Headless\Navigation\NavigationGroup;
 use Ssdev\Headless\Navigation\NavigationItem;
 use Ssdev\Headless\Navigation\NavigationRegistry;
 use Ssdev\Headless\Permissions\PermissionRegistry;
+use Ssdev\Headless\Publishing\PublishedFiles;
 use Ssdev\Headless\Routing\PackageRoutes;
 use Ssdev\Headless\Support\Isolation;
 use Ssdev\Headless\Support\PackageConfig;
@@ -76,6 +78,7 @@ class HeadlessServiceProvider extends ServiceProvider
         ]));
 
         $this->app->bind(ProjectFiles::class, fn ($app) => new ProjectFiles($app->basePath(), $app->make(Filesystem::class)));
+        $this->app->bind(PublishedFiles::class, fn ($app) => new PublishedFiles($app->make(ProjectFiles::class), (string) realpath(__DIR__.'/../resources/js')));
     }
 
     public function boot(NavigationRegistry $navigation, FortifyIntegration $fortify, RateLimits $rateLimits): void
@@ -136,7 +139,7 @@ class HeadlessServiceProvider extends ServiceProvider
         ], 'headless-views');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class, AddCommand::class, PublishCommand::class, SyncPermissionsCommand::class, GrantPermissionsCommand::class, UpgradeCommand::class, CreateAdminCommand::class]);
+            $this->commands([InstallCommand::class, AddCommand::class, PublishCommand::class, DiffCommand::class, SyncPermissionsCommand::class, GrantPermissionsCommand::class, UpgradeCommand::class, CreateAdminCommand::class]);
         }
     }
 

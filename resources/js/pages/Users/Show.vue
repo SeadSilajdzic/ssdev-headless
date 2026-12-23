@@ -18,7 +18,7 @@ const props = defineProps<{
     user: ManagedUser;
     isSelf: boolean;
     sessionsSupported: boolean;
-    can: { update: boolean; block: boolean; delete: boolean; invite: boolean; manageRoles: boolean };
+    can: { update: boolean; block: boolean; delete: boolean; invite: boolean; impersonate: boolean; manageRoles: boolean };
     roles: UserRoleChoice[] | null;
     rolesUrl: string | null;
     indexUrl: string;
@@ -27,6 +27,7 @@ const props = defineProps<{
     invitationUrl: string;
     passwordResetUrl: string;
     sessionsUrl: string;
+    impersonationUrl: string;
     deleteUrl: string;
 }>();
 
@@ -35,6 +36,7 @@ const page = usePage();
 const form = useForm({ name: props.user.name, email: props.user.email });
 const confirmingBlock = ref(false);
 const confirmingDelete = ref(false);
+const confirmingImpersonation = ref(false);
 const busy = ref(false);
 
 const error = computed(() => page.props.errors.user ?? page.props.errors.role ?? page.props.errors.account);
@@ -102,6 +104,9 @@ function act(method: 'post' | 'delete', url: string, onDone?: () => void): void 
                     <BaseButton v-if="!isSelf && can.update && sessionsSupported" variant="ghost" data-test="end-sessions" :disabled="busy" @click="act('delete', sessionsUrl)">
                         {{ t('users.access.end_sessions') }}
                     </BaseButton>
+                    <BaseButton v-if="can.impersonate" variant="ghost" data-test="impersonate-user" @click="confirmingImpersonation = true">
+                        {{ t('users.impersonation.start') }}
+                    </BaseButton>
                     <BaseButton v-if="!isSelf && can.block && !blocked" variant="destructive" data-test="block-user" @click="confirmingBlock = true">
                         {{ t('users.access.block') }}
                     </BaseButton>
@@ -115,6 +120,14 @@ function act(method: 'post' | 'delete', url: string, onDone?: () => void): void 
             </BaseCard>
         </div>
 
+        <ConfirmDialog
+            v-model:open="confirmingImpersonation"
+            :title="t('users.impersonation.confirm_title')"
+            :description="t('users.impersonation.confirm_description')"
+            :confirm-label="t('users.impersonation.start')"
+            :loading="busy"
+            @confirm="act('post', impersonationUrl, () => (confirmingImpersonation = false))"
+        />
         <ConfirmDialog
             v-model:open="confirmingBlock"
             :title="t('users.access.block_confirm_title')"

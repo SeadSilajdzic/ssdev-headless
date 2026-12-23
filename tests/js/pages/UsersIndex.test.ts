@@ -11,7 +11,7 @@ function mountIndex(can: { create: boolean; update: boolean }, roles: { id: numb
                 data: [{ id: 3, name: 'Ada Lovelace', email: 'ada@example.com', avatar_url: null, status: 'active', email_verified: true, created_at: '2026-10-21T10:00:00+00:00', blocked_at: null }],
                 meta: { current_page: 1, last_page: 1, from: 1, to: 1, total: 1 },
             },
-            filters: { search: null, status: null, verified: null, role: null, registered_from: null, registered_to: null, sort: null, direction: null },
+            filters: { search: null, status: null, verified: null, role: null, registered_from: null, registered_to: null, sort: null, direction: null, per_page: null },
             statuses: ['active', 'invited', 'blocked'],
             roles,
             can,

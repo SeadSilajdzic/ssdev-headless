@@ -36,6 +36,7 @@ use Ssdev\Headless\Tests\Support\TenancyRolesTestCase;
 use Ssdev\Headless\Tests\Support\TenancyTeamsTestCase;
 use Ssdev\Headless\Tests\Support\TenancyTeamsUsersTestCase;
 use Ssdev\Headless\Tests\Support\TenancyTestCase;
+use Ssdev\Headless\Tests\Support\TenantDatabasesTestCase;
 use Ssdev\Headless\Tests\Support\TwoFactorTestCase;
 use Ssdev\Headless\Tests\Support\UsersRolesTestCase;
 use Ssdev\Headless\Tests\Support\UsersTestCase;
@@ -73,6 +74,8 @@ uses(TenancyRolesTestCase::class, RefreshDatabase::class)->in('Features/TenancyR
 uses(TenancyTeamsUsersTestCase::class, RefreshDatabase::class)->in('Features/TenancyTeamsUsers');
 
 uses(AllFeaturesTestCase::class, RefreshDatabase::class)->in('Features/AllFeatures');
+
+uses(TenantDatabasesTestCase::class, RefreshDatabase::class)->in('Features/TenantDatabases');
 
 function headlessPage(string $name): string
 {

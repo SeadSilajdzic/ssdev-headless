@@ -11,6 +11,7 @@ enum UserPermission: string implements GlobalPermission
     case Update = 'users.update';
     case Block = 'users.block';
     case Delete = 'users.delete';
+    case Impersonate = 'users.impersonate';
 
     public function group(): string
     {

@@ -86,5 +86,20 @@ abstract class TestCase extends Orchestra
         $app['config']->set('database.default', getenv('DB_CONNECTION') ?: 'testing');
         $app['config']->set('auth.providers.users.model', User::class);
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
+        $app['config']->set('view.compiled', $this->compiledViewsDirectory());
+    }
+
+    /**
+     * Parallel processes compiling the same view at once fail on Windows as well, so each process gets its own directory.
+     */
+    private function compiledViewsDirectory(): string
+    {
+        $directory = sys_get_temp_dir().'/headless-views-'.(getenv('TEST_TOKEN') ?: 'serial');
+
+        if (! is_dir($directory)) {
+            mkdir($directory, recursive: true);
+        }
+
+        return $directory;
     }
 }

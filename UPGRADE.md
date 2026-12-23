@@ -11,6 +11,16 @@ npm run build
 
 `headless:upgrade` publishes the migrations a new version added and leaves the ones you already have alone. Anything else that needs your attention is listed below, per version.
 
+## Upgrading to 1.1
+
+Run `php artisan headless:upgrade` and `php artisan migrate`. With tenancy on, this adds a `database` column to `tenants`; it stays empty unless you turn on `tenancy.separate_databases`. Nothing else needs a change.
+
+- Your `config/headless.php` lacks the new options, and they stay off until you add them: `registration.fields`, `tenancy.separate_databases`, `tenancy.database_prefix` and `tenancy.migration_paths`. The page sizes in `pagination` apply without it. Copy what you need from the package's `config/headless.php`.
+- `users.impersonate` is a new permission nobody has yet. To use it, run `php artisan headless:permissions:sync` and give it from the console: `php artisan headless:permissions:grant admin@example.com users.impersonate`.
+- Copies of `layouts/AppLayout.vue` and `layouts/AuthLayout.vue` need `<ImpersonationBanner />`, or an admin signed in as another user has no button to return and can only log out. A copy of `pages/Users/Show.vue` needs the new button.
+
+Files you published before 1.1 have no record of the version they came from, so `headless:upgrade` and `headless:diff` show those that differ from the package as `unknown`. Compare each one once with `php artisan headless:diff <file>` and confirm it with `--reviewed`; from then on only real package changes are reported.
+
 ## Upgrading to 1.0.1
 
 Profile photos load through the `public/storage` link, which `headless:install` and `headless:add` now create when it is missing. If your project shows initials instead of uploaded photos, run `php artisan storage:link` once, and add it to your deploy if it is not there yet.

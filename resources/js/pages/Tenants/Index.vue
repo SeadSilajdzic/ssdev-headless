@@ -30,6 +30,7 @@ interface TenantFilters {
     status: TenantStatus | null;
     sort: string | null;
     direction: 'asc' | 'desc' | null;
+    per_page: number | null;
 }
 
 type QueryValue = string | number | null;
@@ -71,12 +72,13 @@ function query(changes: Partial<Record<keyof TenantFilters | 'page', QueryValue>
 }
 
 function visit(changes: Partial<Record<keyof TenantFilters | 'page', QueryValue>>): void {
-    router.get(props.indexUrl, query(changes), { preserveState: true, preserveScroll: true, replace: true });
+    // Typing a search would otherwise fill the browser history with every pause.
+    router.get(props.indexUrl, query(changes), { preserveState: true, preserveScroll: true, replace: 'search' in changes });
 }
 
 function clearFilters(): void {
     search.value = '';
-    router.get(props.indexUrl, {}, { preserveScroll: true, replace: true });
+    router.get(props.indexUrl, {}, { preserveScroll: true });
 }
 
 function pageUrl(page: number): string {

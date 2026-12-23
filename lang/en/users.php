@@ -82,6 +82,16 @@ return [
         'block_confirm_description' => 'They are signed out everywhere, lose their API tokens and cannot sign in until someone unblocks them.',
     ],
 
+    'impersonation' => [
+        'start' => 'Sign in as user',
+        'confirm_title' => 'Sign in as this user?',
+        'confirm_description' => 'You see and do everything as this user until you return to your own account. Whatever asks for their password stays closed.',
+        'banner' => 'You are signed in as :name.',
+        'stop' => 'Return to your account',
+        'stopped' => 'You are back in your own account.',
+        'ended' => 'You are no longer signed in as another user. Sign in again.',
+    ],
+
     'roles' => [
         'title' => 'Roles',
         'description' => 'Roles give this user their permissions.',
@@ -109,6 +119,7 @@ return [
         'last_manager' => 'At least one active user must be able to block and unblock users.',
         'blocked' => 'This account is blocked. Contact an administrator.',
         'sessions_unsupported' => 'Signing someone out everywhere needs the database session driver.',
+        'not_impersonable' => 'You cannot sign in as this user.',
         'not_invited' => 'This user has already accepted their invitation.',
         'invitation_throttled' => 'An invitation was just sent. Wait a minute before sending another one.',
         'invitation_invalid' => 'This invitation link is invalid or has expired.',

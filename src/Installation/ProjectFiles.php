@@ -3,6 +3,7 @@
 namespace Ssdev\Headless\Installation;
 
 use Illuminate\Filesystem\Filesystem;
+use Symfony\Component\Finder\SplFileInfo;
 
 final class ProjectFiles
 {
@@ -58,6 +59,21 @@ final class ProjectFiles
         return array_values(array_map(
             fn (string $path) => str_replace('\\', '/', substr($path, $prefix)),
             $this->filesystem->glob($this->path($pattern)),
+        ));
+    }
+
+    /**
+     * @return list<string> every file below the directory, relative to the project root
+     */
+    public function filesIn(string $directory): array
+    {
+        if (! $this->filesystem->isDirectory($this->path($directory))) {
+            return [];
+        }
+
+        return array_values(array_map(
+            fn (SplFileInfo $file) => $directory.'/'.str_replace('\\', '/', $file->getRelativePathname()),
+            $this->filesystem->allFiles($this->path($directory)),
         ));
     }
 

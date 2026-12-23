@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use Ssdev\Headless\Account\RegistrationFields;
 use Ssdev\Headless\Notifications\AccountCreatedNotification;
 use Ssdev\Headless\Notifications\RegistrationAttemptedNotification;
 use Workbench\App\Models\PlainUser;
@@ -15,6 +16,7 @@ use Workbench\App\Models\User;
 use function Pest\Laravel\assertGuest;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
+use function Pest\Laravel\postJson;
 
 beforeEach(fn () => Notification::fake());
 
@@ -133,4 +135,40 @@ it('rejects submissions that fill the honeypot', function () {
     submitRegistration(['my_name' => 'bot'])->assertStatus(422);
 
     expect(User::count())->toBe(0);
+});
+
+describe('with fields of the application', function () {
+    // avatar_path stands in for a column the application added; altering the table would end MySQL's test transaction.
+    beforeEach(fn () => config(['headless.registration.fields' => ['avatar_path' => ['label' => 'Phone', 'type' => 'tel', 'rules' => ['required', 'string', 'max:30']]]]));
+
+    it('offers them on the page', function () {
+        get(route('register'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('fields', [['name' => 'avatar_path', 'label' => 'Phone', 'type' => 'tel', 'required' => true]]));
+    });
+
+    it('validates and saves them', function () {
+        submitRegistration()->assertSessionHasErrors(['avatar_path' => 'The phone field is required.']);
+        submitRegistration(['avatar_path' => '+387 61 000 000'])->assertSessionHasNoErrors();
+
+        expect(User::where('email', 'ada@example.com')->firstOrFail()->avatar_path)->toBe('+387 61 000 000');
+    });
+
+    it('saves them over the api', function () {
+        postJson('/api/v1/auth/register', ['name' => 'Ada', 'email' => 'ada@example.com', 'password' => 'S3cure-password!'])->assertJsonValidationErrorFor('avatar_path');
+        postJson('/api/v1/auth/register', ['name' => 'Ada', 'email' => 'ada@example.com', 'password' => 'S3cure-password!', 'avatar_path' => '123'])->assertAccepted();
+
+        expect(User::where('email', 'ada@example.com')->firstOrFail()->avatar_path)->toBe('123');
+    });
+});
+
+it('ignores input that is not a configured field', function () {
+    submitRegistration(['avatar_path' => 'x'])->assertSessionHasNoErrors();
+
+    expect(User::where('email', 'ada@example.com')->firstOrFail()->avatar_path)->toBeNull();
+});
+
+it('refuses to replace a built-in field', function () {
+    config(['headless.registration.fields' => ['email' => ['rules' => ['nullable']]]]);
+
+    expect(fn () => app(RegistrationFields::class)->all())->toThrow(LogicException::class);
 });

@@ -6,6 +6,7 @@ import AppTopbar from '@headless/components/layout/AppTopbar.vue';
 import MobileNav from '@headless/components/layout/MobileNav.vue';
 import BaseBreadcrumb from '@headless/components/ui/BaseBreadcrumb.vue';
 import ToastViewport from '@headless/components/ui/ToastViewport.vue';
+import ImpersonationBanner from '@headless/components/users/ImpersonationBanner.vue';
 import { useToast } from '@headless/composables/useToast';
 import { appSections } from '@headless/support/navigation';
 
@@ -38,6 +39,7 @@ watch(
         <MobileNav v-model:open="menuOpen" :title="page.props.headless.appName" :sections="sections" />
 
         <main class="flex min-w-0 flex-1 flex-col">
+            <ImpersonationBanner />
             <AppTopbar @open-menu="menuOpen = true" />
 
             <div class="flex flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-8" data-test="page-header">

@@ -15,8 +15,8 @@ use Ssdev\Headless\Features\Users\Criteria\FilterUsersByVerifiedEmail;
 use Ssdev\Headless\Features\Users\Criteria\SearchUsers;
 use Ssdev\Headless\Features\Users\Criteria\SortUsers;
 use Ssdev\Headless\Features\Users\Criteria\UserCriteria;
-use Ssdev\Headless\Features\Users\ManagedUserRepository;
 use Ssdev\Headless\Features\Users\UserStatus;
+use Ssdev\Headless\Support\PageSize;
 
 final class ListUsersRequest extends FormRequest
 {
@@ -41,7 +41,7 @@ final class ListUsersRequest extends FormRequest
             'registered_to' => ['nullable', 'date_format:'.self::DATE_FORMAT, 'after_or_equal:registered_from'],
             'sort' => ['nullable', Rule::in(SortUsers::COLUMNS)],
             'direction' => ['nullable', Rule::in(SortUsers::DIRECTIONS)],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.ManagedUserRepository::MAX_PER_PAGE],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.app(PageSize::class)->max()],
         ];
     }
 
@@ -79,11 +79,11 @@ final class ListUsersRequest extends FormRequest
 
     public function perPage(): int
     {
-        return (int) ($this->validated('per_page') ?? ManagedUserRepository::DEFAULT_PER_PAGE);
+        return (int) ($this->validated('per_page') ?? app(PageSize::class)->default());
     }
 
     /**
-     * @return array{search: ?string, status: ?string, verified: ?bool, role: ?int, registered_from: ?string, registered_to: ?string, sort: ?string, direction: ?string}
+     * @return array{search: ?string, status: ?string, verified: ?bool, role: ?int, registered_from: ?string, registered_to: ?string, sort: ?string, direction: ?string, per_page: ?int}
      */
     public function filters(): array
     {
@@ -99,6 +99,7 @@ final class ListUsersRequest extends FormRequest
             'registered_to' => $this->validated('registered_to'),
             'sort' => $this->validated('sort'),
             'direction' => $this->validated('direction'),
+            'per_page' => $this->filled('per_page') ? $this->perPage() : null,
         ];
     }
 

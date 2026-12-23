@@ -64,7 +64,8 @@ final class RoleAssignmentService
 
         try {
             // The savepoint keeps an outer PostgreSQL transaction usable when a parallel request added the member first.
-            $this->database->transaction(fn () => $this->guard->members($role)->attach($user->getKey(), $this->assignments->pivot()));
+            // On the user's connection, as a tenant's owner may live in a database of its own.
+            $user->getConnection()->transaction(fn () => $this->guard->members($role)->attach($user->getKey(), $this->assignments->pivot()));
         } catch (UniqueConstraintViolationException) {
             return;
         }

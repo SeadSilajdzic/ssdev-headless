@@ -11,24 +11,22 @@ use Spatie\Permission\PermissionRegistrar;
 use Ssdev\Headless\Features\Users\Criteria\SortUsers;
 use Ssdev\Headless\Features\Users\Criteria\UserCriteria;
 use Ssdev\Headless\Permissions\GlobalAssignments;
+use Ssdev\Headless\Support\PageSize;
 
 final class ManagedUserRepository
 {
-    public const MAX_PER_PAGE = 50;
-
-    public const DEFAULT_PER_PAGE = 15;
-
     public function __construct(
         private Repository $config,
         private PermissionRegistrar $registrar,
         private GlobalAssignments $assignments,
+        private PageSize $pageSize,
     ) {}
 
     /**
      * @param  list<UserCriteria>  $criteria
      * @return LengthAwarePaginator<int, User>
      */
-    public function paginate(array $criteria, int $perPage = self::DEFAULT_PER_PAGE): LengthAwarePaginator
+    public function paginate(array $criteria, ?int $perPage = null): LengthAwarePaginator
     {
         $query = $this->query();
         $sorted = false;
@@ -42,7 +40,7 @@ final class ManagedUserRepository
             $query = (new SortUsers(null, null))->apply($query);
         }
 
-        return $query->paginate(min(max($perPage, 1), self::MAX_PER_PAGE));
+        return $query->paginate($this->pageSize->limit($perPage ?? $this->pageSize->default()));
     }
 
     public function findOrFail(int|string $id): User

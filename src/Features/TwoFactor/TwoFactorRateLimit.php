@@ -6,6 +6,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Ssdev\Headless\Support\Isolation;
 use Symfony\Component\HttpFoundation\Response;
 
 final class TwoFactorRateLimit
@@ -14,15 +15,18 @@ final class TwoFactorRateLimit
 
     private const CODE_FIELD = 'code';
 
+    private const RECOVERY_CODE_FIELD = 'recovery_code';
+
     public function __construct(
         private Repository $config,
         private TwoFactorChallengeStore $challenges,
+        private Isolation $isolation,
     ) {}
 
     public function register(): void
     {
         RateLimiter::for(self::NAME, fn (Request $request) => Limit::perMinute((int) $this->config->get('headless.rate_limits.two_factor'))
-            ->by($this->key($request))
+            ->by($this->isolation->key($this->key($request)))
             ->response(fn (Request $request, array $headers) => $this->tooManyAttempts($request, $headers)));
     }
 
@@ -54,6 +58,7 @@ final class TwoFactorRateLimit
             return response()->json(['message' => $message], Response::HTTP_TOO_MANY_REQUESTS, $headers);
         }
 
-        return back()->withErrors([self::CODE_FIELD => $message]);
+        // The form shows one field at a time, and an error on the hidden one would go unseen.
+        return back()->withErrors([$request->has(self::RECOVERY_CODE_FIELD) ? self::RECOVERY_CODE_FIELD : self::CODE_FIELD => $message]);
     }
 }
