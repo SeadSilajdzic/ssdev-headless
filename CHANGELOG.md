@@ -12,6 +12,19 @@ All notable changes to this project are documented in this file. The format foll
 - `pagination.per_page` and `pagination.max_per_page` set the page size of the users, roles and tenants lists.
 - `headless:diff` lists your published frontend files and whether the package changed them since, and compares one with the package version. `headless:publish` records what each copy started from in `resources/js/vendor/headless/published.json`, and `headless:upgrade` names the copies that may miss a change.
 
+### Changed
+
+- Choosing a filter or a sort order on the users, roles and tenants lists adds a step to the browser history, so Back returns to the previous one. Typing a search does not.
+
+### Fixed
+
+- An owner of a team with other members who tried to delete their account was signed out and never saw why it was refused. The account itself was kept.
+- Deleting your account opens the application's home page; when that was not an Inertia page, it appeared in a modal over the old one.
+- **Back to dashboard** on the error pages opens the dashboard; it opened the application's home page.
+- Too many two-factor attempts with a recovery code show the message under that field; before, the code only disappeared.
+- The sign-in page shows why a session ended when the server sent the visitor there, for example after a block.
+- Page links on the users, roles and tenants lists keep `per_page`; without it the second page could come up empty.
+
 ### Security
 
 - Laravel Fortify 1.45 is the minimum, as earlier versions let the login throttle be bypassed with characters the database collation ignores.

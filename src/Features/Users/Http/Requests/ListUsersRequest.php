@@ -83,7 +83,7 @@ final class ListUsersRequest extends FormRequest
     }
 
     /**
-     * @return array{search: ?string, status: ?string, verified: ?bool, role: ?int, registered_from: ?string, registered_to: ?string, sort: ?string, direction: ?string}
+     * @return array{search: ?string, status: ?string, verified: ?bool, role: ?int, registered_from: ?string, registered_to: ?string, sort: ?string, direction: ?string, per_page: ?int}
      */
     public function filters(): array
     {
@@ -99,6 +99,7 @@ final class ListUsersRequest extends FormRequest
             'registered_to' => $this->validated('registered_to'),
             'sort' => $this->validated('sort'),
             'direction' => $this->validated('direction'),
+            'per_page' => $this->filled('per_page') ? $this->perPage() : null,
         ];
     }
 

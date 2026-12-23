@@ -22,7 +22,7 @@ function mountIndex(manage: boolean) {
                 ],
                 meta: { current_page: 1, last_page: 1, from: 1, to: 1, total: 1 },
             },
-            filters: { search: null, status: 'suspended', sort: null, direction: null },
+            filters: { search: null, status: 'suspended', sort: null, direction: null, per_page: null },
             statuses: ['active', 'suspended'],
             can: { manage },
             indexUrl: '/tenants',

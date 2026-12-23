@@ -63,7 +63,7 @@ export const fixtureTranslations = {
 
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
 
-function defaultProps(): HeadlessSharedProps {
+function defaultProps(): HeadlessSharedProps & { errors: Record<string, string> } {
     return {
         auth: { user: { id: 1, name: 'Ada Lovelace', email: 'ada@example.com', email_verified: true, avatar_url: null }, permissions: [] },
         headless: {
@@ -76,6 +76,7 @@ function defaultProps(): HeadlessSharedProps {
             honeypot: 'my_name',
         },
         flash: { success: null, error: null },
+        errors: {},
     };
 }
 

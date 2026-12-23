@@ -20,12 +20,13 @@ it('lists users to users.view holders and echoes the filters', function () {
     $viewer = permittedUser('users.view');
     User::factory()->create(['name' => 'Grace Hopper', 'email' => 'grace@example.com']);
 
-    actingAs($viewer)->get(route('headless.users.index', ['search' => 'grace', 'status' => 'active']))->assertInertia(fn (AssertableInertia $page) => $page
+    actingAs($viewer)->get(route('headless.users.index', ['search' => 'grace', 'status' => 'active', 'per_page' => 5]))->assertInertia(fn (AssertableInertia $page) => $page
         ->component(headlessPage('Users/Index'), false)
         ->where('users.data.0.email', 'grace@example.com')
         ->where('users.meta.total', 1)
         ->where('filters.search', 'grace')
         ->where('filters.status', 'active')
+        ->where('filters.per_page', 5)
         ->where('roles', [])
         ->where('can.create', false));
 });

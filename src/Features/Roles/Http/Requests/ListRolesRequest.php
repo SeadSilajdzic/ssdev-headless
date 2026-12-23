@@ -50,7 +50,7 @@ final class ListRolesRequest extends FormRequest
     }
 
     /**
-     * @return array{search: ?string, sort: ?string, direction: ?string}
+     * @return array{search: ?string, sort: ?string, direction: ?string, per_page: ?int}
      */
     public function filters(): array
     {
@@ -58,6 +58,7 @@ final class ListRolesRequest extends FormRequest
             'search' => $this->validated('search'),
             'sort' => $this->validated('sort'),
             'direction' => $this->validated('direction'),
+            'per_page' => $this->filled('per_page') ? $this->perPage() : null,
         ];
     }
 }

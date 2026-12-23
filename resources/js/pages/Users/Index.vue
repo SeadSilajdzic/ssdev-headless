@@ -35,6 +35,7 @@ interface UserFilters {
     registered_to: string | null;
     sort: string | null;
     direction: 'asc' | 'desc' | null;
+    per_page: number | null;
 }
 
 type QueryValue = string | number | boolean | null;
@@ -50,6 +51,8 @@ const props = defineProps<{
 }>();
 
 const SEARCH_DELAY_MS = 300;
+// How the list is shown, not what it is limited to.
+const DISPLAY_KEYS = ['sort', 'direction', 'per_page'];
 // Select options cannot be empty, so "every value" needs a value of its own.
 const ALL = 'all';
 const VERIFIED = '1';
@@ -75,7 +78,7 @@ const verifiedOptions = computed(() => [
 ]);
 const roleOptions = computed(() => [{ value: ALL, label: t('users.filters.all') }, ...props.roles.map((role) => ({ value: String(role.id), label: role.name }))]);
 
-const hasFilters = computed(() => Object.entries(props.filters).some(([key, value]) => key !== 'sort' && key !== 'direction' && value !== null && value !== ''));
+const hasFilters = computed(() => Object.entries(props.filters).some(([key, value]) => !DISPLAY_KEYS.includes(key) && value !== null && value !== ''));
 
 function query(changes: Partial<Record<keyof UserFilters | 'page', QueryValue>>): Record<string, string | number> {
     const merged: Record<string, QueryValue> = { ...props.filters, ...changes };
@@ -85,7 +88,8 @@ function query(changes: Partial<Record<keyof UserFilters | 'page', QueryValue>>)
 }
 
 function visit(changes: Partial<Record<keyof UserFilters | 'page', QueryValue>>): void {
-    router.get(props.indexUrl, query(changes), { preserveState: true, preserveScroll: true, replace: true });
+    // Typing a search would otherwise fill the browser history with every pause.
+    router.get(props.indexUrl, query(changes), { preserveState: true, preserveScroll: true, replace: 'search' in changes });
 }
 
 function filterBy(key: keyof UserFilters, value: string | null): void {
@@ -94,7 +98,7 @@ function filterBy(key: keyof UserFilters, value: string | null): void {
 
 function clearFilters(): void {
     search.value = '';
-    router.get(props.indexUrl, {}, { preserveScroll: true, replace: true });
+    router.get(props.indexUrl, {}, { preserveScroll: true });
 }
 
 function pageUrl(page: number): string {

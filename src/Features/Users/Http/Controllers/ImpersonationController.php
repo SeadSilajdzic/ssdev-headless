@@ -25,9 +25,9 @@ final class ImpersonationController
         $actor = $this->impersonation->actor($request->session());
         abort_if($actor === null, Response::HTTP_NOT_FOUND);
 
-        $user = $request->user();
-        $this->impersonation->stop($user, $actor, $request->session());
+        $this->impersonation->stop($request->user(), $actor, $request->session());
 
-        return redirect()->route('headless.users.show', $user->getKey())->with(Flash::SUCCESS, __('headless::users.impersonation.stopped'));
+        // Not the user's page: it asks for the password again, and the message would be lost on the way.
+        return redirect()->route('headless.dashboard')->with(Flash::SUCCESS, __('headless::users.impersonation.stopped'));
     }
 }

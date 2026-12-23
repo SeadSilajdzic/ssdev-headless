@@ -9,6 +9,7 @@ use Ssdev\Headless\Features\Users\AccessRevoker;
 use Ssdev\Headless\Features\Users\Events\ImpersonationEnded;
 use Ssdev\Headless\Features\Users\Events\ImpersonationStarted;
 use Ssdev\Headless\Features\Users\UserBlockService;
+use Ssdev\Headless\Support\Flash;
 use Workbench\App\Models\User;
 
 use function Pest\Laravel\assertGuest;
@@ -62,7 +63,7 @@ it('signs an admin in as a user and back', function () {
         ->where('auth.permissions', [])
         ->where('impersonation', ['name' => 'Grace Hopper', 'stopUrl' => route('headless.impersonation.destroy')]));
     nextRequest();
-    delete(route('headless.impersonation.destroy'))->assertRedirect(route('headless.users.show', $user->id));
+    delete(route('headless.impersonation.destroy'))->assertRedirect(route('headless.dashboard'))->assertSessionHas(Flash::SUCCESS);
     nextRequest();
     get(route('headless.dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('auth.user.id', $admin->id)->where('impersonation', null));
 

@@ -15,6 +15,8 @@ final class TwoFactorRateLimit
 
     private const CODE_FIELD = 'code';
 
+    private const RECOVERY_CODE_FIELD = 'recovery_code';
+
     public function __construct(
         private Repository $config,
         private TwoFactorChallengeStore $challenges,
@@ -56,6 +58,7 @@ final class TwoFactorRateLimit
             return response()->json(['message' => $message], Response::HTTP_TOO_MANY_REQUESTS, $headers);
         }
 
-        return back()->withErrors([self::CODE_FIELD => $message]);
+        // The form shows one field at a time, and an error on the hidden one would go unseen.
+        return back()->withErrors([$request->has(self::RECOVERY_CODE_FIELD) ? self::RECOVERY_CODE_FIELD : self::CODE_FIELD => $message]);
     }
 }
