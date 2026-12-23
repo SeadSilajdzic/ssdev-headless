@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-23
+
 ### Added
 
 - A shop feature, off until you add it with `php artisan headless:add shop`: products with variants, stock and images, categories, shipping methods and orders, each with pages, a JSON API and contract tests. Customers browse, fill a cart and order on public pages without an account, and get emails. Cash on delivery and bank transfer are built in; your own classes add online payments. `shop.view`, `shop.edit`, `shop.orders` and `shop.settings` permissions, the `shop` options, `rate_limits.orders`, and `OrderPlaced`, `OrderPaid` and `OrderStatusChanged` events. With multi-tenancy every tenant has its own shop.
@@ -208,7 +210,8 @@ The first stable release. From here on, breaking changes to the API, the config 
 - App, auth and settings layouts, dashboard page and error pages for 403, 404, 419, 429, 500 and 503.
 - Shared Inertia props: authenticated user, navigation, enabled features, translations and flash messages.
 
-[Unreleased]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.0.1...v1.1.0
