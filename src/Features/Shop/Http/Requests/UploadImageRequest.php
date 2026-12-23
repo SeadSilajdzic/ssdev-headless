@@ -3,8 +3,6 @@
 namespace Ssdev\Headless\Features\Shop\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\File;
 use Ssdev\Headless\Features\Shop\ProductImages;
 
 final class UploadImageRequest extends FormRequest
@@ -15,20 +13,10 @@ final class UploadImageRequest extends FormRequest
     }
 
     /**
-     * File::image() excludes SVG and checks the real content type; the dimensions rule reads the image itself.
-     *
      * @return array<string, mixed>
      */
-    public function rules(): array
+    public function rules(ProductImages $images): array
     {
-        $images = app(ProductImages::class);
-
-        return [
-            'image' => [
-                'required',
-                File::image()->types($images->mimes())->max($images->maxKilobytes()),
-                Rule::dimensions()->maxWidth($images->maxDimension())->maxHeight($images->maxDimension()),
-            ],
-        ];
+        return ['image' => $images->rules()];
     }
 }

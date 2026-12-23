@@ -23,6 +23,28 @@
     button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
 }
 
+/* Text people wrote in Markdown, whose HTML has no classes of its own. */
+@layer components {
+    .rich-text { @apply break-words text-ink-700 leading-relaxed; }
+    .rich-text > * + * { margin-top: 1.25em; }
+    .rich-text :is(h1, h2, h3, h4) { @apply font-display font-bold text-ink-900 leading-tight; }
+    .rich-text h1 { @apply text-2xl; }
+    .rich-text h2 { @apply text-xl; }
+    .rich-text h3 { @apply text-lg; }
+    .rich-text a { @apply text-mint-700 underline underline-offset-2 hover:text-mint-800; }
+    .rich-text ul { @apply list-disc pl-6; }
+    .rich-text ol { @apply list-decimal pl-6; }
+    .rich-text li + li { margin-top: 0.4em; }
+    .rich-text blockquote { @apply border-l-4 border-mint-200 pl-4 text-ink-600 italic; }
+    .rich-text img { @apply h-auto max-w-full rounded-xl; }
+    .rich-text code { @apply rounded bg-ink-100 px-1.5 py-0.5 text-sm; }
+    .rich-text pre { @apply overflow-x-auto rounded-xl bg-ink-900 p-4 text-ink-50; }
+    .rich-text pre code { @apply bg-transparent p-0; }
+    .rich-text table { @apply block max-w-full overflow-x-auto; }
+    .rich-text :is(th, td) { @apply border border-ink-200 px-3 py-2 text-left; }
+    .rich-text hr { @apply border-ink-200; }
+}
+
 @utility scrollbar-thin {
     &::-webkit-scrollbar { width: 6px; height: 6px; }
     &::-webkit-scrollbar-track { background: transparent; }

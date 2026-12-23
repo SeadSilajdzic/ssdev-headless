@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- A CMS feature, off until you add it with `php artisan headless:add cms`: pages and blog posts written in Markdown, drafts, scheduled publishing, earlier versions and an image library, each with pages, a JSON API and contract tests. Visitors read published pages and the blog without an account. `cms.view`, `cms.edit`, `cms.publish` and `cms.delete` permissions and the `cms` options. With multi-tenancy every tenant has its own site.
+
 ## [1.4.0] - 2026-12-23
 
 ### Added

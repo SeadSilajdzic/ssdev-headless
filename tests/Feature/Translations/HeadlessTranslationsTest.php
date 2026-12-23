@@ -7,7 +7,7 @@ it('returns every package translation group for the locale', function () {
 });
 
 it('leaves out the texts of features that are off', function () {
-    expect(app(HeadlessTranslations::class)->forLocale('en'))->not->toHaveKey('crm')->not->toHaveKey('booking')->not->toHaveKey('shop');
+    expect(app(HeadlessTranslations::class)->forLocale('en'))->not->toHaveKey('crm')->not->toHaveKey('booking')->not->toHaveKey('shop')->not->toHaveKey('cms');
 });
 
 it('falls back to english for keys missing in the requested locale', function () {
