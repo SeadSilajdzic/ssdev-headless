@@ -5,6 +5,7 @@ import BaseBadge from '@headless/components/ui/BaseBadge.vue';
 import BaseButton from '@headless/components/ui/BaseButton.vue';
 import ConfirmDialog from '@headless/components/ui/ConfirmDialog.vue';
 import EmptyState from '@headless/components/ui/EmptyState.vue';
+import { useFormat } from '@headless/composables/useFormat';
 import { useTrans } from '@headless/i18n';
 
 export interface ApiTokenItem {
@@ -19,12 +20,9 @@ export interface ApiTokenItem {
 const props = defineProps<{ tokens: ApiTokenItem[]; tokensUrl: string }>();
 
 const t = useTrans();
+const { formatDate } = useFormat();
 const revoking = ref<ApiTokenItem | null>(null);
 const busy = ref(false);
-
-function formatDate(value: string): string {
-    return new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-}
 
 function revoke(): void {
     if (!revoking.value) {

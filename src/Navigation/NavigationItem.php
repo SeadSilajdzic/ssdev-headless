@@ -12,5 +12,7 @@ final class NavigationItem
         public readonly NavigationGroup $group,
         public readonly ?string $permission = null,
         public readonly int $order = 0,
+        // Route name prefix of the item's other pages, for an item whose own route is only one of them.
+        public readonly ?string $section = null,
     ) {}
 }

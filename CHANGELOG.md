@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- A CRM feature, off until you add it with `php artisan headless:add crm`: companies, contacts, deals on a board with stages of your own, notes, calls, meetings, emails and tasks, each with pages, a JSON API and contract tests. `crm.view`, `crm.edit`, `crm.delete` and `crm.settings` permissions, the `crm.currency` option and a `DealStageChanged` event. With multi-tenancy every tenant has its own records.
+- `NavigationItem` takes a `section`, the route name prefix of the other pages on which the item stays marked as active.
+
+### Fixed
+
+- Dates on the users, tenants and API tokens pages follow the language of the application. In a browser set to Bosnian, and other languages Chrome and Edge have no month names for, they showed as "2027 M03 1".
+
 ## [1.1.0] - 2026-12-23
 
 ### Added

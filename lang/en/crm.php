@@ -1,0 +1,208 @@
+<?php
+
+return [
+
+    'group' => 'CRM',
+
+    'navigation' => [
+        'deals' => 'Deals',
+        'contacts' => 'Contacts',
+        'companies' => 'Companies',
+        'tasks' => 'Tasks',
+        'stages' => 'Deal stages',
+    ],
+
+    'filters' => [
+        'search' => 'Search',
+        'owner' => 'Owner',
+        'status' => 'Status',
+        'stage' => 'Stage',
+        'all' => 'All',
+        'mine' => 'Mine',
+        'every' => 'All: :status',
+        'clear' => 'Clear filters',
+    ],
+
+    'columns' => [
+        'amount' => 'Amount',
+        'closed' => 'Closed',
+    ],
+
+    'fields' => [
+        'name' => 'Name',
+        'title' => 'Title',
+        'email' => 'Email',
+        'phone' => 'Phone',
+        'website' => 'Website',
+        'website_hint' => 'Starts with https:// or http://.',
+        'address' => 'Address',
+        'city' => 'City',
+        'country' => 'Country',
+        'job_title' => 'Job title',
+        'company' => 'Company',
+        'contact' => 'Contact',
+        'owner' => 'Owner',
+        'nobody' => 'Nobody',
+        'stage' => 'Stage',
+        'amount' => 'Amount (:currency)',
+        'expected_close_on' => 'Expected close date',
+        'created' => 'Created',
+    ],
+
+    'picker' => [
+        'placeholder' => 'Type to search',
+        'clear' => 'Clear selection',
+        'empty' => 'No matches.',
+        'failed' => 'The search did not work. Try again.',
+    ],
+
+    'actions' => [
+        'edit' => 'Edit',
+        'save' => 'Save',
+        'see_all' => 'See all',
+    ],
+
+    'empty' => [
+        'title' => 'Nothing here yet',
+        'description' => 'Add the first one, or clear the filters.',
+    ],
+
+    'delete' => [
+        'title' => 'Delete :name?',
+        'description' => 'Its activities are deleted with it. This cannot be undone.',
+    ],
+
+    'companies' => [
+        'title' => 'Companies',
+        'description' => 'Organizations you do business with.',
+        'new' => 'New company',
+        'details' => 'Company details',
+        'search' => 'Search by name, email or city',
+        'created' => 'Company created.',
+        'updated' => 'Company saved.',
+        'deleted' => 'Company deleted. Its contacts and deals were kept.',
+        'delete' => 'Delete company',
+    ],
+
+    'contacts' => [
+        'title' => 'Contacts',
+        'description' => 'People you talk to.',
+        'new' => 'New contact',
+        'details' => 'Contact details',
+        'search' => 'Search by name, email or phone',
+        'created' => 'Contact created.',
+        'updated' => 'Contact saved.',
+        'deleted' => 'Contact deleted. Their deals were kept.',
+        'delete' => 'Delete contact',
+        'none' => 'No contacts yet.',
+    ],
+
+    'deals' => [
+        'title' => 'Deals',
+        'description' => 'Every deal, open and closed.',
+        'new' => 'New deal',
+        'details' => 'Deal details',
+        'search' => 'Search by title',
+        'board' => 'Board',
+        'list' => 'List',
+        'created' => 'Deal created.',
+        'updated' => 'Deal saved.',
+        'moved' => 'Deal moved to :stage.',
+        'deleted' => 'Deal deleted.',
+        'delete' => 'Delete deal',
+        'none' => 'No deals yet.',
+        'move' => 'Move :deal to another stage',
+        'move_label' => 'Move to',
+        'closes' => 'Closes :date',
+        'closed' => 'Closed :date',
+        'column_empty' => 'No deals in this stage',
+        'more' => 'See all :count in the list',
+        'statuses' => [
+            'open' => 'Open',
+            'won' => 'Won',
+            'lost' => 'Lost',
+        ],
+    ],
+
+    'activities' => [
+        'title' => 'Activities',
+        'type' => 'Type',
+        'types' => [
+            'note' => 'Note',
+            'call' => 'Call',
+            'meeting' => 'Meeting',
+            'email' => 'Email',
+            'task' => 'Task',
+        ],
+        'body' => 'What happened?',
+        'task_body' => 'What needs to be done?',
+        'due_on' => 'Due date',
+        'assignee' => 'Assigned to',
+        'add' => 'Add',
+        'none' => 'No activities yet.',
+        'by' => ':name, :date',
+        'someone' => 'Deleted user',
+        'assigned_to' => 'Assigned to :name',
+        'due' => 'Due :date',
+        'overdue' => 'Overdue since :date',
+        'done' => 'Done',
+        'complete' => 'Mark as done',
+        'reopen' => 'Reopen',
+        'delete' => 'Delete activity',
+        'delete_title' => 'Delete this activity?',
+        'delete_description' => 'This cannot be undone.',
+        'created' => 'Activity added.',
+        'completed' => 'Task done.',
+        'reopened' => 'Task reopened.',
+        'deleted' => 'Activity deleted.',
+        'errors' => [
+            'not_a_task' => 'Only a task can be marked as done.',
+        ],
+    ],
+
+    'tasks' => [
+        'title' => 'Tasks',
+        'description' => 'Tasks from companies, contacts and deals.',
+        'assignee' => 'Assigned to',
+        'everyone' => 'Everyone',
+        'me' => 'Me',
+        'statuses' => [
+            'open' => 'Open',
+            'completed' => 'Done',
+        ],
+        'empty' => 'No tasks here',
+        'empty_description' => 'Add a task on a company, contact or deal.',
+    ],
+
+    'stages' => [
+        'title' => 'Deal stages',
+        'description' => 'The steps a deal goes through, in the order the board shows them.',
+        'name' => 'Name',
+        'type' => 'Counts as',
+        'add' => 'Add stage',
+        'rename' => 'Rename',
+        'move_up' => 'Move :stage up',
+        'move_down' => 'Move :stage down',
+        'delete' => 'Delete stage',
+        'delete_title' => 'Delete :stage?',
+        'delete_description' => 'A stage that still has deals cannot be deleted.',
+        'created' => 'Stage added.',
+        'updated' => 'Stage saved.',
+        'reordered' => 'Order saved.',
+        'deleted' => 'Stage deleted.',
+        'defaults' => [
+            'lead' => 'Lead',
+            'qualified' => 'Qualified',
+            'proposal' => 'Proposal',
+            'negotiation' => 'Negotiation',
+            'won' => 'Won',
+            'lost' => 'Lost',
+        ],
+        'errors' => [
+            'limit' => 'There can be at most :max stages.',
+            'in_use' => 'Move the deals out of this stage before you delete it.',
+            'last_of_type' => 'At least one open, one won and one lost stage must remain.',
+        ],
+    ],
+
+];

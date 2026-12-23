@@ -4,6 +4,7 @@ return [
 
     'groups' => [
         'main' => 'Main',
+        'crm' => 'CRM',
         'account' => 'Account',
         'administration' => 'Administration',
     ],

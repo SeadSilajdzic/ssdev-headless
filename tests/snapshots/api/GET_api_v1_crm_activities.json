@@ -1,0 +1,50 @@
+{
+    "data": [
+        {
+            "id": "integer",
+            "type": "string",
+            "body": "string",
+            "subject": {
+                "type": "string",
+                "id": "integer",
+                "name": "string"
+            },
+            "author": {
+                "id": "integer",
+                "name": "string"
+            },
+            "assignee": {
+                "id": "integer",
+                "name": "string"
+            },
+            "due_on": "string",
+            "overdue": "boolean",
+            "completed_at": "null",
+            "can_delete": "boolean",
+            "created_at": "string"
+        }
+    ],
+    "links": {
+        "first": "string",
+        "last": "string",
+        "prev": "null",
+        "next": "null"
+    },
+    "meta": {
+        "current_page": "integer",
+        "from": "integer",
+        "last_page": "integer",
+        "links": [
+            {
+                "url": "null",
+                "label": "string",
+                "page": "null",
+                "active": "boolean"
+            }
+        ],
+        "path": "string",
+        "per_page": "integer",
+        "to": "integer",
+        "total": "integer"
+    }
+}

@@ -8,9 +8,13 @@ final class HeadlessTranslations
 {
     public const SOURCE_LOCALE = 'en';
 
+    /**
+     * @param  list<string>  $skippedGroups  texts of features that are off, which no page would use
+     */
     public function __construct(
         private Translator $translator,
         private string $langPath,
+        private array $skippedGroups = [],
     ) {}
 
     /**
@@ -37,7 +41,7 @@ final class HeadlessTranslations
     {
         $files = glob($this->langPath.'/'.self::SOURCE_LOCALE.'/*.php') ?: [];
 
-        return array_map(fn (string $file) => basename($file, '.php'), $files);
+        return array_values(array_diff(array_map(fn (string $file) => basename($file, '.php'), $files), $this->skippedGroups));
     }
 
     /**

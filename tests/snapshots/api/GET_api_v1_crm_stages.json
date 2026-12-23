@@ -1,0 +1,10 @@
+{
+    "data": [
+        {
+            "id": "integer",
+            "name": "string",
+            "type": "string",
+            "position": "integer"
+        }
+    ]
+}

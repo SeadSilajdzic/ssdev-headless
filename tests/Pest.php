@@ -14,6 +14,11 @@ use Laravel\Sanctum\Sanctum;
 use PragmaRX\Google2FA\Google2FA;
 use Spatie\Permission\Models\Role;
 use Ssdev\Headless\Api\ApiRoutes;
+use Ssdev\Headless\Features\Crm\Deal;
+use Ssdev\Headless\Features\Crm\DealService;
+use Ssdev\Headless\Features\Crm\Stage;
+use Ssdev\Headless\Features\Crm\StageRepository;
+use Ssdev\Headless\Features\Crm\StageType;
 use Ssdev\Headless\Features\FeatureModule;
 use Ssdev\Headless\Features\FeatureRegistry;
 use Ssdev\Headless\Features\Tenancy\Tenant;
@@ -27,6 +32,7 @@ use Ssdev\Headless\Permissions\PermissionRegistry;
 use Ssdev\Headless\Permissions\PermissionSynchronizer;
 use Ssdev\Headless\Tests\Fixtures\Permissions\FakePermission;
 use Ssdev\Headless\Tests\Support\AllFeaturesTestCase;
+use Ssdev\Headless\Tests\Support\CrmTestCase;
 use Ssdev\Headless\Tests\Support\FixtureProject;
 use Ssdev\Headless\Tests\Support\RolesTestCase;
 use Ssdev\Headless\Tests\Support\TeamsRolesTestCase;
@@ -72,6 +78,8 @@ uses(TenancyTeamsTestCase::class, RefreshDatabase::class)->in('Features/TenancyT
 uses(TenancyRolesTestCase::class, RefreshDatabase::class)->in('Features/TenancyRoles');
 
 uses(TenancyTeamsUsersTestCase::class, RefreshDatabase::class)->in('Features/TenancyTeamsUsers');
+
+uses(CrmTestCase::class, RefreshDatabase::class)->in('Features/Crm');
 
 uses(AllFeaturesTestCase::class, RefreshDatabase::class)->in('Features/AllFeatures');
 
@@ -221,6 +229,29 @@ function permittedUser(string ...$permissions): User
 function confirmPassword(): void
 {
     withSession(['auth.password_confirmed_at' => time()]);
+}
+
+function crmUser(string ...$permissions): User
+{
+    return permittedUser('crm.view', ...$permissions);
+}
+
+function crmAdmin(): User
+{
+    return crmUser('crm.edit', 'crm.delete', 'crm.settings');
+}
+
+/**
+ * @param  array<string, mixed>  $fields
+ */
+function makeDeal(array $fields = [], ?int $stageId = null): Deal
+{
+    return app(DealService::class)->create(['title' => 'Website', 'amount' => '1200.50', ...$fields], $stageId);
+}
+
+function stageOf(StageType $type): Stage
+{
+    return app(StageRepository::class)->all()->firstOrFail('type', $type);
 }
 
 function usersAdmin(): User

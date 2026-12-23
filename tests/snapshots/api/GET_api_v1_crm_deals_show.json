@@ -1,0 +1,30 @@
+{
+    "data": {
+        "id": "integer",
+        "title": "string",
+        "amount": "string",
+        "currency": "string",
+        "stage": {
+            "id": "integer",
+            "name": "string",
+            "type": "string",
+            "position": "integer"
+        },
+        "contact": {
+            "id": "integer",
+            "name": "string"
+        },
+        "company": {
+            "id": "integer",
+            "name": "string"
+        },
+        "owner": {
+            "id": "integer",
+            "name": "string"
+        },
+        "expected_close_on": "string",
+        "closed_at": "string",
+        "created_at": "string",
+        "updated_at": "string"
+    }
+}

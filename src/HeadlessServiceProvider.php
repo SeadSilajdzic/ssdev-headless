@@ -21,6 +21,7 @@ use Ssdev\Headless\Console\InstallCommand;
 use Ssdev\Headless\Console\PublishCommand;
 use Ssdev\Headless\Console\SyncPermissionsCommand;
 use Ssdev\Headless\Console\UpgradeCommand;
+use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureBootstrapper;
 use Ssdev\Headless\Features\FeatureCatalog;
 use Ssdev\Headless\Features\FeatureModule;
@@ -68,6 +69,7 @@ class HeadlessServiceProvider extends ServiceProvider
         $this->app->singleton(HeadlessTranslations::class, fn ($app) => new HeadlessTranslations(
             $app['translator'],
             __DIR__.'/../lang',
+            $app->make(FeatureRegistry::class)->isEnabled(Feature::Crm->value) ? [] : [Feature::Crm->value],
         ));
 
         $this->app->singleton(NavigationRegistry::class);
