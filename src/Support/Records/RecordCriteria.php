@@ -1,11 +1,11 @@
 <?php
 
-namespace Ssdev\Headless\Features\Crm\Criteria;
+namespace Ssdev\Headless\Support\Records;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
-interface CrmCriteria
+interface RecordCriteria
 {
     /**
      * @template TModel of Model

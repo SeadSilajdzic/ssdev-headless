@@ -8,6 +8,7 @@ use Ssdev\Headless\Features\Crm\Activity;
 use Ssdev\Headless\Features\Crm\ActivityService;
 use Ssdev\Headless\Features\Crm\ActivitySubject;
 use Ssdev\Headless\Features\Crm\Deal;
+use Ssdev\Headless\Support\Records\ReferenceResource;
 
 /**
  * @property Activity $resource

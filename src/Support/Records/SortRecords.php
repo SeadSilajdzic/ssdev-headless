@@ -1,10 +1,10 @@
 <?php
 
-namespace Ssdev\Headless\Features\Crm\Criteria;
+namespace Ssdev\Headless\Support\Records;
 
 use Illuminate\Database\Eloquent\Builder;
 
-final class SortRecords implements CrmCriteria
+final class SortRecords implements RecordCriteria
 {
     public const ASCENDING = 'asc';
 

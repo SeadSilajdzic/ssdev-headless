@@ -1,13 +1,13 @@
 <?php
 
-namespace Ssdev\Headless\Features\Crm\Criteria;
+namespace Ssdev\Headless\Support\Records;
 
 use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Keeps the rows that point at one record, such as an owner, a company or a stage.
  */
-final class FilterByColumn implements CrmCriteria
+final class FilterByColumn implements RecordCriteria
 {
     public function __construct(private string $column, private int $id) {}
 

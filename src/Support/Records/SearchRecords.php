@@ -1,11 +1,11 @@
 <?php
 
-namespace Ssdev\Headless\Features\Crm\Criteria;
+namespace Ssdev\Headless\Support\Records;
 
 use Illuminate\Database\Eloquent\Builder;
 use Ssdev\Headless\Support\TextSearch;
 
-final class SearchRecords implements CrmCriteria
+final class SearchRecords implements RecordCriteria
 {
     /**
      * @param  list<string>  $columns

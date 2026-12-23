@@ -5,14 +5,15 @@ namespace Ssdev\Headless\Features\Crm;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Ssdev\Headless\Features\Crm\Criteria\CrmCriteria;
+use Ssdev\Headless\Support\Records\RecordCriteria;
+use Ssdev\Headless\Support\Records\RecordPaginator;
 
 final class DealRepository
 {
     public function __construct(private RecordPaginator $paginator) {}
 
     /**
-     * @param  list<CrmCriteria>  $criteria
+     * @param  list<RecordCriteria>  $criteria
      * @return LengthAwarePaginator<int, Deal>
      */
     public function paginate(array $criteria, ?int $perPage = null): LengthAwarePaginator
@@ -34,7 +35,7 @@ final class DealRepository
     }
 
     /**
-     * @param  list<CrmCriteria>  $criteria
+     * @param  list<RecordCriteria>  $criteria
      * @return Collection<int, Deal>
      */
     public function first(array $criteria, int $limit): Collection
@@ -43,7 +44,7 @@ final class DealRepository
     }
 
     /**
-     * @param  list<CrmCriteria>  $criteria
+     * @param  list<RecordCriteria>  $criteria
      * @return array<int, array{count: int, total: string}> keyed by stage
      */
     public function totalsByStage(array $criteria): array
@@ -59,7 +60,7 @@ final class DealRepository
     }
 
     /**
-     * @param  list<CrmCriteria>  $criteria
+     * @param  list<RecordCriteria>  $criteria
      * @return Builder<Deal>
      */
     private function filtered(array $criteria): Builder

@@ -3,14 +3,14 @@
 namespace Ssdev\Headless\Features\Crm\Http\Requests;
 
 use Ssdev\Headless\Features\Crm\Company;
-use Ssdev\Headless\Features\Crm\CrmMembers;
+use Ssdev\Headless\Permissions\ActiveMembers;
 
 final class SaveCompanyRequest extends SaveRecordRequest
 {
     /**
      * @return array<string, mixed>
      */
-    public function rules(CrmMembers $members): array
+    public function rules(ActiveMembers $members): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],

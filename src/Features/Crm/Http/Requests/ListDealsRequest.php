@@ -6,7 +6,7 @@ use Illuminate\Validation\Rule;
 use Ssdev\Headless\Features\Crm\Criteria\FilterDealsByStatus;
 use Ssdev\Headless\Features\Crm\StageType;
 
-final class ListDealsRequest extends ListRecordsRequest
+final class ListDealsRequest extends ListOwnedRecordsRequest
 {
     protected function searchColumns(): array
     {

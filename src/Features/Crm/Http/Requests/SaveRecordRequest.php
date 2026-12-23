@@ -3,8 +3,9 @@
 namespace Ssdev\Headless\Features\Crm\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Ssdev\Headless\Features\Crm\CrmMembers;
-use Ssdev\Headless\Features\Crm\Rules\AssignableMember;
+use Ssdev\Headless\Features\Crm\CrmPermission;
+use Ssdev\Headless\Permissions\ActiveMembers;
+use Ssdev\Headless\Support\Records\AssignableMember;
 
 /**
  * A record someone is responsible for.
@@ -21,9 +22,9 @@ abstract class SaveRecordRequest extends FormRequest
     /**
      * @return list<mixed>
      */
-    protected function ownerRules(CrmMembers $members): array
+    protected function ownerRules(ActiveMembers $members): array
     {
-        return ['nullable', new AssignableMember($members, $this->user(), $this->currentOwner())];
+        return ['nullable', new AssignableMember($members, CrmPermission::View, $this->user(), $this->currentOwner())];
     }
 
     /**

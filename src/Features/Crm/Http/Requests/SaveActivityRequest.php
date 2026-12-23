@@ -6,8 +6,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Ssdev\Headless\Features\Crm\ActivitySubject;
 use Ssdev\Headless\Features\Crm\ActivityType;
-use Ssdev\Headless\Features\Crm\CrmMembers;
-use Ssdev\Headless\Features\Crm\Rules\AssignableMember;
+use Ssdev\Headless\Features\Crm\CrmPermission;
+use Ssdev\Headless\Permissions\ActiveMembers;
+use Ssdev\Headless\Support\Records\AssignableMember;
 
 final class SaveActivityRequest extends FormRequest
 {
@@ -19,7 +20,7 @@ final class SaveActivityRequest extends FormRequest
     /**
      * @return array<string, mixed>
      */
-    public function rules(CrmMembers $members): array
+    public function rules(ActiveMembers $members): array
     {
         return [
             'subject_type' => ['required', Rule::enum(ActivitySubject::class)],
@@ -27,7 +28,7 @@ final class SaveActivityRequest extends FormRequest
             'type' => ['required', Rule::enum(ActivityType::class)],
             'body' => ['required', 'string', 'max:5000'],
             'due_on' => ['nullable', 'prohibited_unless:type,'.ActivityType::Task->value, 'date_format:Y-m-d'],
-            'assignee_id' => ['nullable', 'prohibited_unless:type,'.ActivityType::Task->value, new AssignableMember($members, $this->user())],
+            'assignee_id' => ['nullable', 'prohibited_unless:type,'.ActivityType::Task->value, new AssignableMember($members, CrmPermission::View, $this->user())],
         ];
     }
 

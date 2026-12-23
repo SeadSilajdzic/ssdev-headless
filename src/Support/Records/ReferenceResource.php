@@ -1,6 +1,6 @@
 <?php
 
-namespace Ssdev\Headless\Features\Crm\Http\Resources;
+namespace Ssdev\Headless\Support\Records;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;

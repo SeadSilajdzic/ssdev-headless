@@ -1,18 +1,17 @@
 <?php
 
-namespace Ssdev\Headless\Features\Crm;
+namespace Ssdev\Headless\Permissions;
 
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\User;
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureRegistry;
-use Ssdev\Headless\Permissions\PermissionHolders;
 
 /**
- * People who can own a record or a task: active accounts with crm.view, so customers who signed up are never listed.
+ * People something can be given to: active accounts with a permission, so customers who signed up are never listed.
  */
-final class CrmMembers
+final class ActiveMembers
 {
     public function __construct(
         private Repository $config,
@@ -25,11 +24,11 @@ final class CrmMembers
      *
      * @return Collection<int, User>
      */
-    public function all(User $actor): Collection
+    public function with(HeadlessPermission $permission, User $actor): Collection
     {
         /** @var class-string<User> $model */
         $model = $this->config->get('auth.providers.users.model');
-        $query = $this->holders->restrict($model::query(), CrmPermission::View->value);
+        $query = $this->holders->restrict($model::query(), (string) $permission->value);
 
         if ($this->features->isEnabled(Feature::Users->value)) {
             $query->whereNull('blocked_at');
@@ -41,8 +40,8 @@ final class CrmMembers
     /**
      * @return list<array{id: int|string, name: string}>
      */
-    public function options(User $actor): array
+    public function options(HeadlessPermission $permission, User $actor): array
     {
-        return array_values($this->all($actor)->map(fn (User $user): array => ['id' => $user->getKey(), 'name' => (string) $user->getAttribute('name')])->all());
+        return array_values($this->with($permission, $actor)->map(fn (User $user): array => ['id' => $user->getKey(), 'name' => (string) $user->getAttribute('name')])->all());
     }
 }

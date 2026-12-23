@@ -1,6 +1,6 @@
 <?php
 
-namespace Ssdev\Headless\Features\Crm;
+namespace Ssdev\Headless\Support\Records;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User;

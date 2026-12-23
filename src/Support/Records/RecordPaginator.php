@@ -1,11 +1,10 @@
 <?php
 
-namespace Ssdev\Headless\Features\Crm;
+namespace Ssdev\Headless\Support\Records;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Ssdev\Headless\Features\Crm\Criteria\CrmCriteria;
 use Ssdev\Headless\Support\PageSize;
 
 final class RecordPaginator
@@ -16,7 +15,7 @@ final class RecordPaginator
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $query
-     * @param  list<CrmCriteria>  $criteria
+     * @param  list<RecordCriteria>  $criteria
      * @return LengthAwarePaginator<int, TModel>
      */
     public function paginate(Builder $query, array $criteria, ?int $perPage = null, string $pageName = 'page'): LengthAwarePaginator

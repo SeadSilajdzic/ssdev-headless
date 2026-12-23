@@ -4,12 +4,12 @@ namespace Ssdev\Headless\Features\Crm\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Ssdev\Headless\Features\Crm\Criteria\CrmCriteria;
-use Ssdev\Headless\Features\Crm\Criteria\FilterByColumn;
 use Ssdev\Headless\Features\Crm\Criteria\FilterTasksByStatus;
-use Ssdev\Headless\Features\Crm\Criteria\SortRecords;
 use Ssdev\Headless\Features\Crm\TaskStatus;
 use Ssdev\Headless\Support\PageSize;
+use Ssdev\Headless\Support\Records\FilterByColumn;
+use Ssdev\Headless\Support\Records\RecordCriteria;
+use Ssdev\Headless\Support\Records\SortRecords;
 
 /**
  * Your own open tasks unless asked otherwise.
@@ -29,14 +29,14 @@ final class ListTasksRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'assignee' => ['nullable', 'regex:/^('.ListRecordsRequest::ME.'|'.self::EVERYONE.'|\d{1,18})$/'],
+            'assignee' => ['nullable', 'regex:/^('.ListOwnedRecordsRequest::ME.'|'.self::EVERYONE.'|\d{1,18})$/'],
             'status' => ['nullable', Rule::enum(TaskStatus::class)],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:'.app(PageSize::class)->max()],
         ];
     }
 
     /**
-     * @return list<CrmCriteria>
+     * @return list<RecordCriteria>
      */
     public function criteria(): array
     {
@@ -50,7 +50,7 @@ final class ListTasksRequest extends FormRequest
             return $criteria;
         }
 
-        $assignee = $this->assignee() === ListRecordsRequest::ME ? $this->user()?->getAuthIdentifier() : $this->assignee();
+        $assignee = $this->assignee() === ListOwnedRecordsRequest::ME ? $this->user()?->getAuthIdentifier() : $this->assignee();
 
         return [...$criteria, new FilterByColumn('assignee_id', (int) $assignee)];
     }
@@ -70,7 +70,7 @@ final class ListTasksRequest extends FormRequest
 
     private function assignee(): string
     {
-        return (string) ($this->validated('assignee') ?? ListRecordsRequest::ME);
+        return (string) ($this->validated('assignee') ?? ListOwnedRecordsRequest::ME);
     }
 
     private function status(): TaskStatus

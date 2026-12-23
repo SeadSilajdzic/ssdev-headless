@@ -1,6 +1,6 @@
 <?php
 
-namespace Ssdev\Headless\Features\Crm\Rules;
+namespace Ssdev\Headless\Support\Records;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
