@@ -1,0 +1,14 @@
+{
+    "data": {
+        "reference": "string",
+        "service": "string",
+        "provider": "string",
+        "starts_at": "string",
+        "ends_at": "string",
+        "status": "string",
+        "price": "string",
+        "currency": "string",
+        "customer_name": "string",
+        "can_cancel": "boolean"
+    }
+}

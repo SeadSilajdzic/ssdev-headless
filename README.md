@@ -1,6 +1,6 @@
 # Laravel Headless
 
-An installable Laravel foundation: authentication, user management, roles and permissions, teams, two-factor authentication, multi-tenancy and a CRM — each shipped with a Vue + Inertia UI and a JSON API, plus contract tests for that API in your project.
+An installable Laravel foundation: authentication, user management, roles and permissions, teams, two-factor authentication, multi-tenancy, a CRM and booking — each shipped with a Vue + Inertia UI and a JSON API, plus contract tests for that API in your project.
 
 The code stays in the package, so security fixes and improvements reach your app through `composer update`. Anything you want to change, you publish and own.
 
@@ -375,6 +375,56 @@ The API is under `/api/v1/crm`; `PUT` replaces the whole record, so a field you 
 | `POST` `stages`, `PUT`, `DELETE` `stages/{id}`, `PUT` `stages/order` | `crm.settings` | The order takes `stages`, a list of ids |
 
 `Ssdev\Headless\Features\Crm\Events\DealStageChanged` carries the deal, the stage it left, the one it entered and the user who moved it, for example to notify someone when a deal is won.
+
+## Booking
+
+Select it in `headless:install` or add it later with `php artisan headless:add booking --migrate`. Customers book appointments on a public page, and staff run the calendar. It needs no other feature and no extra package.
+
+To open for booking, add a **service** (how long it takes, an optional price and break afterwards), then a **provider**: a person, a room or anything else that can be booked, with the services they offer and their working hours. A provider can be linked to an account with `booking.view`, which then gets an email when a customer books or cancels.
+
+- **Customers** open `/book`, choose a service, a provider or "Anyone", and a free time. They need no account; a private link in the confirmation email shows the appointment and lets them cancel it. With "Anyone", the free provider with the fewest appointments that day gets it.
+- **Free times** come from working hours, minus time off and what is booked, and respect the notice and the furthest day set in the config.
+- **Staff** see each day per provider in the schedule. They can book at any time, also outside working hours, but never over another appointment of the same provider. The time is checked again under a lock when it is saved, so two people cannot get the same one.
+- **An appointment** keeps the length and price it was booked with when the service changes later. It ends up completed, cancelled or as "did not come". Customers with an email hear about a booking, a new time and a cancellation, but not about appointments in the past.
+- A service or provider with appointments cannot be deleted, only hidden from customers.
+
+Options in `config/headless.php`, under `booking`:
+
+| Option | Default | |
+| --- | --- | --- |
+| `timezone` | `null` | Timezone of working hours and of the times people see; `null` uses `app.timezone` |
+| `public` | `true` | The public page and API; `false` leaves booking to staff |
+| `path` | `book` | Address of the public page |
+| `currency` | `EUR` | Currency of the prices |
+| `slot_minutes` | `30` | Minutes between two start times customers are offered |
+| `min_notice_minutes` | `120` | How long before the start customers may still book |
+| `cancel_notice_minutes` | `1440` | How long before the start customers may still cancel |
+| `max_days_ahead` | `60` | The furthest day customers may book |
+
+A visitor can make `rate_limits.bookings` bookings a minute (5) per IP address.
+
+| Permission | Allows |
+| --- | --- |
+| `booking.view` | Seeing the schedule and every appointment. The others need it too. |
+| `booking.edit` | Booking, changing and cancelling appointments |
+| `booking.delete` | Deleting appointments, with the customer's details |
+| `booking.settings` | Services, providers, working hours and time off |
+
+The API is under `/api/v1/booking`; `PUT` replaces the whole record. Times may carry an offset, and without one they are in the booking timezone:
+
+| Method and path | Permission | |
+| --- | --- | --- |
+| `GET`, `POST` `appointments` | `booking.view`, `booking.edit` | The list takes `search`, `status`, `service`, `provider`, `from`, `to`, `sort`, `direction`, `page` and `per_page` |
+| `GET`, `PUT`, `DELETE` `appointments/{id}` | `booking.view`, `booking.edit`, `booking.delete` | |
+| `PUT` `appointments/{id}/status` | `booking.edit` | `booked`, `completed`, `no_show` or `cancelled` |
+| `GET` `availability` | `booking.view` | Free times by day; takes `service`, `provider`, `from` and `days` (7, at most 31) |
+| `GET` `services`, `providers`, `time-off`, `services/{id}`, `providers/{id}` | `booking.view` | |
+| `POST` `services`, `providers`, `time-off`; `PUT`, `DELETE` `services/{id}`, `providers/{id}`; `DELETE` `time-off/{id}` | `booking.settings` | |
+| `GET` `public/services`, `public/availability` | none | What customers can book |
+| `POST` `public/appointments` | none | Takes `service_id`, `provider_id` (optional), `starts_at`, `name`, `email`, `phone` and `note`; answers with a `reference` |
+| `GET`, `DELETE` `public/appointments/{reference}` | none | Shows or cancels the appointment |
+
+`AppointmentBooked`, `AppointmentRescheduled` and `AppointmentCancelled` in `Ssdev\Headless\Features\Booking\Events` carry the appointment, for example to send a text message.
 
 ## Session map
 

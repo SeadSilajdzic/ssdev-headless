@@ -40,6 +40,9 @@ use Ssdev\Headless\Translations\HeadlessTranslations;
 
 class HeadlessServiceProvider extends ServiceProvider
 {
+    // Features whose texts are in a language file of the same name, sent to the browser only while they are on.
+    private const FEATURE_TEXTS = [Feature::Crm->value, Feature::Booking->value];
+
     public function register(): void
     {
         if (! $this->app->configurationIsCached()) {
@@ -69,7 +72,7 @@ class HeadlessServiceProvider extends ServiceProvider
         $this->app->singleton(HeadlessTranslations::class, fn ($app) => new HeadlessTranslations(
             $app['translator'],
             __DIR__.'/../lang',
-            $app->make(FeatureRegistry::class)->isEnabled(Feature::Crm->value) ? [] : [Feature::Crm->value],
+            array_values(array_filter(self::FEATURE_TEXTS, fn (string $feature) => ! $app->make(FeatureRegistry::class)->isEnabled($feature))),
         ));
 
         $this->app->singleton(NavigationRegistry::class);

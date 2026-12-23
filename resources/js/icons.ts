@@ -1,10 +1,14 @@
 import {
     BriefcaseBusiness,
     Building2,
+    Calendar,
+    CalendarCheck,
+    CalendarOff,
     Circle,
     Contact,
     Key,
     LayoutDashboard,
+    List,
     ListTodo,
     Shield,
     ShieldCheck,
@@ -13,6 +17,7 @@ import {
     SquareKanban,
     User,
     UserCog,
+    UserRound,
     Users,
 } from '@lucide/vue';
 import type { Component } from 'vue';
@@ -32,6 +37,11 @@ const icons: Record<string, Component> = {
     briefcase: BriefcaseBusiness,
     'list-todo': ListTodo,
     sliders: SlidersHorizontal,
+    calendar: Calendar,
+    'calendar-check': CalendarCheck,
+    'calendar-off': CalendarOff,
+    list: List,
+    'user-round': UserRound,
 };
 
 export function registerNavigationIcon(name: string, icon: Component): void {

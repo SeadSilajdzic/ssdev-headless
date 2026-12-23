@@ -1,0 +1,13 @@
+{
+    "data": {
+        "id": "integer",
+        "name": "string",
+        "description": "string",
+        "duration_minutes": "integer",
+        "buffer_minutes": "integer",
+        "price": "string",
+        "currency": "string",
+        "is_active": "boolean",
+        "created_at": "string"
+    }
+}

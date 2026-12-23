@@ -1,0 +1,37 @@
+{
+    "data": [
+        {
+            "id": "integer",
+            "provider": {
+                "id": "integer",
+                "name": "string"
+            },
+            "starts_at": "string",
+            "ends_at": "string",
+            "reason": "string"
+        }
+    ],
+    "links": {
+        "first": "string",
+        "last": "string",
+        "prev": "null",
+        "next": "null"
+    },
+    "meta": {
+        "current_page": "integer",
+        "from": "integer",
+        "last_page": "integer",
+        "links": [
+            {
+                "url": "null",
+                "label": "string",
+                "page": "null",
+                "active": "boolean"
+            }
+        ],
+        "path": "string",
+        "per_page": "integer",
+        "to": "integer",
+        "total": "integer"
+    }
+}

@@ -1,0 +1,10 @@
+<?php
+
+namespace Ssdev\Headless\Features\Booking\Events;
+
+use Ssdev\Headless\Features\Booking\Appointment;
+
+final class AppointmentRescheduled
+{
+    public function __construct(public readonly Appointment $appointment) {}
+}
