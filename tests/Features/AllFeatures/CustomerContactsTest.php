@@ -1,8 +1,8 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Schema;
 use Ssdev\Headless\Features\Booking\AppointmentService;
 use Ssdev\Headless\Features\Booking\CustomerDetails;
 use Ssdev\Headless\Features\Crm\Contact;
@@ -70,11 +70,11 @@ it('keeps the contacts of each tenant apart', function () {
 });
 
 it('takes the order even when the contact cannot be saved', function () {
-    Schema::drop('crm_activities');
-    Schema::drop('crm_deals');
-    Schema::drop('crm_contacts');
+    Contact::saving(fn () => DB::table('missing_table')->count());
 
-    expect(orderAs('Ada', 'ada@example.com')->exists)->toBeTrue();
+    $order = DB::transaction(fn () => orderAs('Ada', 'ada@example.com'));
+
+    expect($order->fresh())->not->toBeNull()->and(Contact::query()->exists())->toBeFalse();
 });
 
 it('adds nobody when it is turned off', function () {
