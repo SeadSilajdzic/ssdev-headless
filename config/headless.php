@@ -45,10 +45,10 @@ return [
     ],
 
     'tenancy' => [
-        // Tenants live on subdomains of this domain, e.g. acme.example.com for example.com.
-        'base_domain' => 'localhost',
+        // Tenants live on subdomains of this domain, e.g. acme.example.com for example.com. Taken from APP_URL.
+        'base_domain' => parse_url((string) env('APP_URL'), PHP_URL_HOST) ?: 'localhost',
         // The platform's own domain, where central accounts sign in; often the base domain itself.
-        'central_domain' => 'localhost',
+        'central_domain' => parse_url((string) env('APP_URL'), PHP_URL_HOST) ?: 'localhost',
         // Gives every new tenant a database of its own on the central connection's server; existing tenants stay where they are.
         // The database user must be allowed to create databases. Run headless:tenants:migrate after every migrate.
         'separate_databases' => false,
@@ -71,6 +71,8 @@ return [
     ],
 
     'crm' => [
+        // People who book an appointment or place an order become contacts, unless one with their email or phone exists.
+        'contacts_from_customers' => true,
         // ISO 4217 code of every deal's amount. Changing it later does not convert amounts.
         'currency' => 'EUR',
     ],

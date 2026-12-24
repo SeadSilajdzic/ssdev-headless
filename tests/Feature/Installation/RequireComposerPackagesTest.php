@@ -8,7 +8,7 @@ use Ssdev\Headless\Tests\Fixtures\Features\FakeModule;
 it('requires the composer packages of the selected features', function () {
     $composer = $this->mock(Composer::class);
     $composer->shouldReceive('setWorkingPath')->andReturnSelf();
-    $composer->shouldReceive('requirePackages')->once()->with(['vendor/fake-package:^1.0'])->andReturn(true);
+    $composer->shouldReceive('requirePackages')->once()->with(['vendor/fake-package:^1.0'], false)->andReturn(true);
 
     $result = app(RequireComposerPackages::class)->handle(installContext(fixtureProject(), [new FakeModule('fake', ['vendor/fake-package' => '^1.0'])]));
 
@@ -41,3 +41,16 @@ it('returns manual instructions when composer fails', function () {
 
     expect($result->status)->toBe(StepStatus::Manual)->and($result->instructions)->toContain('composer require vendor/fake-package:^1.0');
 });
+
+it('goes on when only a script of the application failed after composer installed the packages', function (string $installed, StepStatus $status) {
+    $files = fixtureProject();
+    $files->putJson('vendor/composer/installed.json', ['packages' => [['name' => $installed]]]);
+    $composer = $this->mock(Composer::class);
+    $composer->shouldReceive('setWorkingPath')->andReturnSelf();
+    $composer->shouldReceive('requirePackages')->andReturn(false);
+
+    expect(app(RequireComposerPackages::class)->handle(installContext($files, [new FakeModule('fake', ['vendor/fake-package' => '^1.0'])]))->status)->toBe($status);
+})->with([
+    ['vendor/fake-package', StepStatus::Changed],
+    ['vendor/other', StepStatus::Manual],
+]);

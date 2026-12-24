@@ -274,10 +274,28 @@
     };
 
     /** Tenancy refuses every host it does not know, so on another one the application would only answer 404. */
-    const leftToDo = ({ features, manual_steps: steps }) =>
+    const tenancyStep = (features) =>
         features.includes('tenancy') && window.location.hostname !== setup.centralDomain
-            ? [...steps, `Multi-tenancy answers only on its own domains. Set tenancy.central_domain and tenancy.base_domain in config/headless.php to ${window.location.hostname} before you open the application here.`]
-            : steps;
+            ? [`Multi-tenancy answers only on its own domains. Set tenancy.central_domain and tenancy.base_domain in config/headless.php to ${window.location.hostname} before you open the application here.`]
+            : [];
+
+    /** The computer's own names lead to the same server, so only the port tells them apart. */
+    const origin = (address) => {
+        try {
+            const url = new URL(address);
+
+            return url.origin.replace(/\/\/(127\.0\.0\.1|\[::1\])/, '//localhost');
+        } catch {
+            return null;
+        }
+    };
+
+    const addressStep = () =>
+        origin(setup.appUrl) === origin(window.location.href)
+            ? []
+            : [`APP_URL in .env is ${setup.appUrl || 'empty'}, but the application is open at ${window.location.origin}. Uploaded images and some links use APP_URL, so set it to ${window.location.origin}.`];
+
+    const leftToDo = ({ features, manual_steps: steps }) => [...steps, ...tenancyStep(features), ...addressStep()];
 
     const showDone = (steps) => {
         run.result.replaceChildren(

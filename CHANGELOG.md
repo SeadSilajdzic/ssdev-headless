@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- With the CRM on, people who book an appointment or place an order become contacts, unless a contact with their email exists; without an email the phone decides. Existing contacts are never changed. `crm.contacts_from_customers` turns it off.
+- The setup page tells you when `APP_URL` is not the address you opened, which breaks uploaded images.
+
+### Changed
+
+- New projects take `tenancy.base_domain` and `tenancy.central_domain` from the host in `APP_URL` instead of `localhost`, so multi-tenancy answers on a Herd or Valet address right away. A published `config/headless.php` keeps its values.
+
+### Fixed
+
+- Installing a feature no longer stops when Composer installed its package but a script of the application failed afterwards, such as `boost:update` in a project without Laravel Boost.
+
 ## [1.6.0] - 2026-12-24
 
 ### Added

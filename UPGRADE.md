@@ -11,6 +11,10 @@ npm run build
 
 `headless:upgrade` publishes the migrations a new version added and leaves the ones you already have alone. Anything else that needs your attention is listed below, per version.
 
+## Upgrading to 1.7
+
+If you use the CRM together with booking or the shop, new customers now become contacts, which everyone with `crm.view` can see. Set `crm.contacts_from_customers` to `false` in `config/headless.php` if you do not want that. Earlier customers are not added.
+
 ## Upgrading to 1.6
 
 - In the `local` environment the package now answers at `/ssdev-headless`, where you can add modules from the browser. Set `'setup' => ['enabled' => false]` in `config/headless.php` if you do not want the page.

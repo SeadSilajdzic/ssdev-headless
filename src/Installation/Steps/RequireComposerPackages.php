@@ -3,7 +3,7 @@
 namespace Ssdev\Headless\Installation\Steps;
 
 use Composer\InstalledVersions;
-use Illuminate\Support\Composer;
+use Ssdev\Headless\Installation\ComposerPackages;
 use Ssdev\Headless\Installation\InstallContext;
 use Ssdev\Headless\Installation\InstallStep;
 use Ssdev\Headless\Installation\StepResult;
@@ -12,7 +12,7 @@ final class RequireComposerPackages implements InstallStep
 {
     private const DESCRIPTION = 'Require composer packages';
 
-    public function __construct(private Composer $composer) {}
+    public function __construct(private ComposerPackages $composer) {}
 
     public function handle(InstallContext $context): StepResult
     {
@@ -22,7 +22,7 @@ final class RequireComposerPackages implements InstallStep
             return StepResult::skipped(self::DESCRIPTION);
         }
 
-        if (! $this->composer->setWorkingPath($context->files->path(''))->requirePackages($packages)) {
+        if (! $this->composer->require($context->files, $packages)) {
             return StepResult::manual(self::DESCRIPTION, 'Run: composer require '.implode(' ', $packages));
         }
 

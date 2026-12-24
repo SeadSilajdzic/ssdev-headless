@@ -3,8 +3,8 @@
 namespace Ssdev\Headless\Installation\Steps;
 
 use Composer\InstalledVersions;
-use Illuminate\Support\Composer;
 use Illuminate\Support\Facades\Process;
+use Ssdev\Headless\Installation\ComposerPackages;
 use Ssdev\Headless\Installation\InstallContext;
 use Ssdev\Headless\Installation\InstallStep;
 use Ssdev\Headless\Installation\StepResult;
@@ -27,7 +27,7 @@ final class InstallApiContracts implements InstallStep
 
     private const UPDATE_ENV = 'API_CONTRACT_UPDATE';
 
-    public function __construct(private Composer $composer) {}
+    public function __construct(private ComposerPackages $composer) {}
 
     public function handle(InstallContext $context): StepResult
     {
@@ -40,7 +40,7 @@ final class InstallApiContracts implements InstallStep
 
         // The core test exists once the contracts package is set up, so only a first install sets it up.
         if (isset($pending[self::TEST_DIRECTORY.'/'.self::CORE_TEST])) {
-            if (! InstalledVersions::isInstalled(self::PACKAGE_NAME) && ! $this->composer->setWorkingPath($files->path(''))->requirePackages([self::PACKAGE], true)) {
+            if (! InstalledVersions::isInstalled(self::PACKAGE_NAME) && ! $this->composer->require($files, [self::PACKAGE], dev: true)) {
                 return StepResult::manual(self::DESCRIPTION, 'Run: composer require --dev '.self::PACKAGE);
             }
 

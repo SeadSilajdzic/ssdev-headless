@@ -22,7 +22,7 @@ final class CrmModule implements FeatureModule
 
     public function description(): string
     {
-        return 'Companies, contacts, a deals board, notes and tasks.';
+        return 'Companies, contacts, a deals board, notes and tasks. Customers from booking and the shop become contacts.';
     }
 
     public function group(): ModuleGroup
