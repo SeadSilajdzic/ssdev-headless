@@ -2,7 +2,9 @@
 
 namespace Ssdev\Headless;
 
+use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Ssdev\Headless\Account\AdminAccess;
 use Ssdev\Headless\Account\DirectAdminAccess;
@@ -19,6 +21,7 @@ use Ssdev\Headless\Console\DiffCommand;
 use Ssdev\Headless\Console\GrantPermissionsCommand;
 use Ssdev\Headless\Console\InstallCommand;
 use Ssdev\Headless\Console\PublishCommand;
+use Ssdev\Headless\Console\RunSetupCommand;
 use Ssdev\Headless\Console\SyncPermissionsCommand;
 use Ssdev\Headless\Console\UpgradeCommand;
 use Ssdev\Headless\Features\Feature;
@@ -33,6 +36,9 @@ use Ssdev\Headless\Navigation\NavigationRegistry;
 use Ssdev\Headless\Permissions\PermissionRegistry;
 use Ssdev\Headless\Publishing\PublishedFiles;
 use Ssdev\Headless\Routing\PackageRoutes;
+use Ssdev\Headless\Setup\SetupAccess;
+use Ssdev\Headless\Setup\SetupHint;
+use Ssdev\Headless\Setup\SetupProgress;
 use Ssdev\Headless\Support\Isolation;
 use Ssdev\Headless\Support\PackageConfig;
 use Ssdev\Headless\Support\SharedIsolation;
@@ -83,6 +89,7 @@ class HeadlessServiceProvider extends ServiceProvider
         ]));
 
         $this->app->bind(ProjectFiles::class, fn ($app) => new ProjectFiles($app->basePath(), $app->make(Filesystem::class)));
+        $this->app->singleton(SetupProgress::class, fn ($app) => new SetupProgress($app->storagePath('framework/cache'), $app->make(Filesystem::class)));
         $this->app->bind(PublishedFiles::class, fn ($app) => new PublishedFiles($app->make(ProjectFiles::class), (string) realpath(__DIR__.'/../resources/js')));
     }
 
@@ -144,7 +151,8 @@ class HeadlessServiceProvider extends ServiceProvider
         ], 'headless-views');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class, AddCommand::class, PublishCommand::class, DiffCommand::class, SyncPermissionsCommand::class, GrantPermissionsCommand::class, UpgradeCommand::class, CreateAdminCommand::class]);
+            $this->commands([InstallCommand::class, AddCommand::class, PublishCommand::class, DiffCommand::class, SyncPermissionsCommand::class, GrantPermissionsCommand::class, UpgradeCommand::class, CreateAdminCommand::class, RunSetupCommand::class]);
+            Event::listen(CommandFinished::class, SetupHint::class);
         }
     }
 
@@ -154,5 +162,9 @@ class HeadlessServiceProvider extends ServiceProvider
         PackageRoutes::web(__DIR__.'/../routes/auth.php');
         PackageRoutes::web(__DIR__.'/../routes/settings.php');
         PackageRoutes::api(__DIR__.'/../routes/api.php');
+
+        if ($this->app->make(SetupAccess::class)->isEnabled()) {
+            $this->loadRoutesFrom(__DIR__.'/../routes/setup.php');
+        }
     }
 }

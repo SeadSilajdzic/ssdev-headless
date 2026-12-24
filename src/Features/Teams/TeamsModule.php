@@ -4,6 +4,7 @@ namespace Ssdev\Headless\Features\Teams;
 
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureModule;
+use Ssdev\Headless\Features\ModuleGroup;
 
 final class TeamsModule implements FeatureModule
 {
@@ -19,6 +20,21 @@ final class TeamsModule implements FeatureModule
     public function label(): string
     {
         return 'Teams';
+    }
+
+    public function description(): string
+    {
+        return 'People create teams, invite others and switch between them.';
+    }
+
+    public function group(): ModuleGroup
+    {
+        return ModuleGroup::Organization;
+    }
+
+    public function companions(): array
+    {
+        return [];
     }
 
     public function composerPackages(): array

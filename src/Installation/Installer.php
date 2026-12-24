@@ -34,13 +34,22 @@ final class Installer
 
     /**
      * @return list<StepResult>
+     *
+     * @throws MissingPackagesException
      */
     public function run(InstallContext $context): array
     {
-        return array_map(
+        $packages = $this->resolve(RequireComposerPackages::class)->handle($context);
+
+        // A feature turned on without its package would stop the whole application from starting.
+        if ($packages->status === StepStatus::Manual) {
+            throw new MissingPackagesException((string) $packages->instructions);
+        }
+
+        return [$packages, ...array_map(
             fn (string $step) => $this->resolve($step)->handle($context),
             $this->steps($context),
-        );
+        )];
     }
 
     /**
@@ -48,7 +57,7 @@ final class Installer
      */
     private function steps(InstallContext $context): array
     {
-        $steps = [RequireComposerPackages::class, ...self::BASE_STEPS];
+        $steps = self::BASE_STEPS;
 
         foreach ($context->features as $feature) {
             array_push($steps, ...$feature->installSteps());

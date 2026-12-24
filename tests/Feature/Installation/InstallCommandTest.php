@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Composer;
 use Illuminate\Support\Facades\Process;
 use Spatie\Permission\Models\Permission;
 use Ssdev\Headless\Features\TwoFactor\TwoFactorModule;
@@ -42,12 +43,11 @@ it('is idempotent', function () {
     $snapshot->each(fn (string $contents, string $path) => expect($files->get($path))->toBe($contents));
 });
 
-it('asks which features to install and runs their steps', function () {
+it('runs the steps of the features it is given', function () {
     $files = fixtureProject();
     useFeatures([new FakeModule('fake', installSteps: [FakeInstallStep::class])]);
 
-    artisan('headless:install')
-        ->expectsChoice('Which features would you like to install?', ['fake'], ['fake' => 'Fake feature'])
+    artisan('headless:install', ['--features' => 'fake'])
         ->expectsConfirmation('Overwrite vite.config.js?', 'yes')
         ->expectsConfirmation('Run database migrations now?', 'no')
         ->expectsConfirmation('Run npm install and npm run build now?', 'no')
@@ -69,7 +69,7 @@ it('keeps installed features when another run selects none', function () {
         ->and($files->get('app/Models/User.php'))->toContain('TwoFactorAuthenticatable');
 });
 
-it('offers two-factor authentication in the feature selection', function () {
+it('installs two-factor authentication', function () {
     $files = fixtureProject();
 
     artisan('headless:install', ['--features' => 'two-factor', '--no-interaction' => true])->assertSuccessful();
@@ -90,7 +90,6 @@ it('offers to create the first admin after migrating', function () {
     fixtureProject();
 
     artisan('headless:install')
-        ->expectsChoice('Which features would you like to install?', [], ['two-factor' => 'Two-factor authentication', 'roles' => 'Roles & permissions', 'users' => 'User management', 'teams' => 'Teams', 'tenancy' => 'Multi-tenancy', 'crm' => 'CRM', 'booking' => 'Booking', 'shop' => 'Shop', 'cms' => 'CMS'])
         ->expectsConfirmation('Overwrite vite.config.js?', 'yes')
         ->expectsConfirmation('Run database migrations now?', 'yes')
         ->expectsConfirmation('Create the first admin account now?', 'yes')
@@ -108,7 +107,6 @@ it('skips the admin question when migrations were not run', function () {
     fixtureProject();
 
     artisan('headless:install')
-        ->expectsChoice('Which features would you like to install?', [], ['two-factor' => 'Two-factor authentication', 'roles' => 'Roles & permissions', 'users' => 'User management', 'teams' => 'Teams', 'tenancy' => 'Multi-tenancy', 'crm' => 'CRM', 'booking' => 'Booking', 'shop' => 'Shop', 'cms' => 'CMS'])
         ->expectsConfirmation('Overwrite vite.config.js?', 'yes')
         ->expectsConfirmation('Run database migrations now?', 'no')
         ->doesntExpectOutputToContain('Create the first admin account now?')
@@ -117,3 +115,26 @@ it('skips the admin question when migrations were not run', function () {
 
     expect(User::count())->toBe(0);
 });
+
+it('points to the setup page instead of asking about features', function () {
+    fixtureProject();
+    app()->detectEnvironment(fn () => 'local');
+
+    artisan('headless:install', ['--no-interaction' => true])->expectsOutputToContain('/ssdev-headless')->assertSuccessful();
+});
+
+it('changes nothing when a package a feature needs cannot be installed', function (string $command, array $arguments) {
+    $files = fixtureProject();
+    useFeatures([new FakeModule('fake', packages: ['acme/missing' => '^1.0'])]);
+    $this->mock(Composer::class, function ($composer) {
+        $composer->shouldReceive('setWorkingPath')->andReturnSelf();
+        $composer->shouldReceive('requirePackages')->andReturnFalse();
+    });
+
+    artisan($command, [...$arguments, '--no-interaction' => true])->expectsOutputToContain('composer require acme/missing')->assertFailed();
+
+    expect($files->exists('config/headless.php'))->toBeFalse();
+})->with([
+    ['headless:install', ['--features' => 'fake']],
+    ['headless:add', ['feature' => 'fake']],
+]);

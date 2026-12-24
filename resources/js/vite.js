@@ -1,13 +1,14 @@
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizePath, searchForWorkspaceRoot } from 'vite';
-import { collectPages, renderPagesModule, resolveOverride } from './vite/overrides.js';
+import { collectPages, enabledFeatures, pagesOfFeatures, renderPagesModule, resolveOverride } from './vite/overrides.js';
 
 const ALIAS_PREFIX = '@headless/';
 const PAGES_MODULE = 'virtual:headless/pages';
 const RESOLVED_PAGES_MODULE = `\0${PAGES_MODULE}`;
 const OVERRIDE_DIR = 'resources/js/vendor/headless';
+const CONFIG_FILE = 'config/headless.php';
 
 const packageDir = normalizePath(dirname(fileURLToPath(import.meta.url)));
 
@@ -25,6 +26,7 @@ const listVueFiles = (dir) =>
  */
 export default function headless() {
     let overrideDir = '';
+    let configFile = '';
 
     return {
         name: 'ssdev-headless',
@@ -41,6 +43,7 @@ export default function headless() {
 
         configResolved(config) {
             overrideDir = normalizePath(join(config.root, OVERRIDE_DIR));
+            configFile = normalizePath(join(config.root, CONFIG_FILE));
         },
 
         resolveId(source) {
@@ -60,20 +63,22 @@ export default function headless() {
                 return null;
             }
 
-            return renderPagesModule(
-                collectPages({
-                    packagePagesDir: `${packageDir}/pages`,
-                    overridePagesDir: `${overrideDir}/pages`,
-                    listVueFiles,
-                }),
-            );
+            const pages = collectPages({
+                packagePagesDir: `${packageDir}/pages`,
+                overridePagesDir: `${overrideDir}/pages`,
+                listVueFiles,
+            });
+
+            return renderPagesModule(pagesOfFeatures(pages, isFile(configFile) ? enabledFeatures(readFileSync(configFile, 'utf8')) : null));
         },
 
         configureServer(server) {
-            server.watcher.add(overrideDir);
+            server.watcher.add([overrideDir, configFile]);
 
             const reload = (file) => {
-                if (!normalizePath(file).startsWith(overrideDir)) {
+                const path = normalizePath(file);
+
+                if (path !== configFile && !path.startsWith(overrideDir)) {
                     return;
                 }
 
@@ -88,6 +93,7 @@ export default function headless() {
 
             server.watcher.on('add', reload);
             server.watcher.on('unlink', reload);
+            server.watcher.on('change', (file) => normalizePath(file) === configFile && reload(file));
         },
     };
 }

@@ -4,6 +4,7 @@ namespace Ssdev\Headless\Features\Users;
 
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureModule;
+use Ssdev\Headless\Features\ModuleGroup;
 
 final class UsersModule implements FeatureModule
 {
@@ -21,6 +22,21 @@ final class UsersModule implements FeatureModule
     public function label(): string
     {
         return 'User management';
+    }
+
+    public function description(): string
+    {
+        return 'Invite, edit, block and delete accounts.';
+    }
+
+    public function group(): ModuleGroup
+    {
+        return ModuleGroup::Access;
+    }
+
+    public function companions(): array
+    {
+        return [];
     }
 
     public function composerPackages(): array

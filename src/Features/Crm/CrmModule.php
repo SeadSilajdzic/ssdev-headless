@@ -4,6 +4,7 @@ namespace Ssdev\Headless\Features\Crm;
 
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureModule;
+use Ssdev\Headless\Features\ModuleGroup;
 
 final class CrmModule implements FeatureModule
 {
@@ -17,6 +18,21 @@ final class CrmModule implements FeatureModule
     public function label(): string
     {
         return 'CRM';
+    }
+
+    public function description(): string
+    {
+        return 'Companies, contacts, a deals board, notes and tasks.';
+    }
+
+    public function group(): ModuleGroup
+    {
+        return ModuleGroup::Systems;
+    }
+
+    public function companions(): array
+    {
+        return [Feature::Roles->value => 'Without roles, the permissions of this module can only be given out from the command line.'];
     }
 
     public function composerPackages(): array

@@ -4,6 +4,7 @@ namespace Ssdev\Headless\Features\Booking;
 
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureModule;
+use Ssdev\Headless\Features\ModuleGroup;
 
 final class BookingModule implements FeatureModule
 {
@@ -17,6 +18,21 @@ final class BookingModule implements FeatureModule
     public function label(): string
     {
         return 'Booking';
+    }
+
+    public function description(): string
+    {
+        return 'Services, working hours and appointments, with a public booking page.';
+    }
+
+    public function group(): ModuleGroup
+    {
+        return ModuleGroup::Systems;
+    }
+
+    public function companions(): array
+    {
+        return [Feature::Roles->value => 'Without roles, the permissions of this module can only be given out from the command line.'];
     }
 
     public function composerPackages(): array
