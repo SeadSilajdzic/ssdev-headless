@@ -5,9 +5,12 @@ namespace Ssdev\Headless\Features\Crm;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
+use Ssdev\Headless\Features\Booking\Events\AppointmentBooked;
+use Ssdev\Headless\Features\Crm\Listeners\AddCustomerToContacts;
 use Ssdev\Headless\Features\Crm\Listeners\DeleteTenantCrm;
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureRegistry;
+use Ssdev\Headless\Features\Shop\Events\OrderPlaced;
 use Ssdev\Headless\Features\Tenancy\Events\TenantDeleting;
 use Ssdev\Headless\Features\Tenancy\TenantModels;
 use Ssdev\Headless\Navigation\NavigationGroup;
@@ -29,6 +32,11 @@ final class CrmServiceProvider extends ServiceProvider
             }
 
             $events->listen(TenantDeleting::class, DeleteTenantCrm::class);
+        }
+
+        if (config('headless.crm.contacts_from_customers')) {
+            $events->listen(AppointmentBooked::class, [AddCustomerToContacts::class, 'booked']);
+            $events->listen(OrderPlaced::class, [AddCustomerToContacts::class, 'ordered']);
         }
 
         PackageRoutes::web(__DIR__.'/../../../routes/crm.php');

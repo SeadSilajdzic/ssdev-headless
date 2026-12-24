@@ -33,6 +33,7 @@ final class SetupPage
             'coreInstalled' => $this->files->exists(self::CONFIG_PATH),
             'replaceableFiles' => $this->replaceableFiles->all(),
             'progress' => $this->progress(),
+            'appUrl' => (string) $this->config->get('app.url'),
             'centralDomain' => (string) $this->config->get('headless.tenancy.central_domain'),
             'tokenHeader' => SetupAccess::TOKEN_HEADER,
             'token' => $this->access->token(),
