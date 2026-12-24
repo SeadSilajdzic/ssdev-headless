@@ -3,18 +3,19 @@
 namespace Ssdev\Headless\Console;
 
 use Illuminate\Console\Command;
-use Ssdev\Headless\Console\Concerns\RunsInstaller;
+use Ssdev\Headless\Console\Concerns\OffersMigrationsAndBuild;
 use Ssdev\Headless\Features\FeatureModule;
 use Ssdev\Headless\Features\FeatureRegistry;
 use Ssdev\Headless\Features\UnknownFeatureException;
 use Ssdev\Headless\Installation\InstallContext;
 use Ssdev\Headless\Installation\Installer;
+use Ssdev\Headless\Installation\MissingPackagesException;
 use Ssdev\Headless\Installation\ProjectFiles;
 use Ssdev\Headless\Permissions\PermissionRegistry;
 
 final class AddCommand extends Command
 {
-    use RunsInstaller;
+    use OffersMigrationsAndBuild;
 
     protected $signature = 'headless:add
         {feature : Feature key, e.g. two-factor}
@@ -39,7 +40,14 @@ final class AddCommand extends Command
         // The same steps as headless:install, so features installed before stay complete as well.
         $features = collect([...$registry->enabled(), $feature])->unique(fn (FeatureModule $module) => $module->key())->values()->all();
 
-        $this->report($installer->run(new InstallContext($files, $features, $this->overwriteConfirmation(...))));
+        try {
+            $this->report($installer->run(new InstallContext($files, $features, $this->overwriteConfirmation(...))));
+        } catch (MissingPackagesException $exception) {
+            $this->components->error($exception->getMessage());
+
+            return self::FAILURE;
+        }
+
         $this->registerPermissions($permissions, $features);
         $this->runMigrations();
 

@@ -48,3 +48,14 @@ it('builds tenant links outside a request', function () {
     expect($acme->execute(fn () => route('login')))->toBe('http://acme.localhost/login')
         ->and(route('login'))->toBe('http://localhost/login');
 });
+
+it('leaves the setup page open on a host it does not know, in the local environment only', function () {
+    Route::get('ssdev-headless/progress', fn () => 'setup');
+
+    get('http://my-app.test/ssdev-headless/progress')->assertNotFound();
+
+    app()->detectEnvironment(fn () => 'local');
+
+    get('http://my-app.test/ssdev-headless/progress')->assertOk();
+    get('http://my-app.test/dashboard')->assertNotFound();
+});

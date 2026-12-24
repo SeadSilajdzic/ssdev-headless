@@ -11,6 +11,13 @@ npm run build
 
 `headless:upgrade` publishes the migrations a new version added and leaves the ones you already have alone. Anything else that needs your attention is listed below, per version.
 
+## Upgrading to 1.6
+
+- In the `local` environment the package now answers at `/ssdev-headless`, where you can add modules from the browser. Set `'setup' => ['enabled' => false]` in `config/headless.php` if you do not want the page.
+- `headless:install` no longer asks which features you want. Scripts that pass `--features` work as before.
+- The frontend build contains only the pages of the features in `config/headless.php`. Run `npm run build` after you change that list by hand.
+- If you wrote your own `FeatureModule`, add `description()`, `group()` and `companions()`.
+
 ## Upgrading to 1.5
 
 Nothing needs a change. The CMS is off until you run `php artisan headless:add cms --migrate`; then give its permissions to whoever should use it. Turning it on also opens the public addresses `/blog` and `/pages/{link}`. If your application already uses them, set `cms.blog_path` and `cms.pages_path` in `config/headless.php`, or `cms.public` to `false` to keep only the staff pages and their API.

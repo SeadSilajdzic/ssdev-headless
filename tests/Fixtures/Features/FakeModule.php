@@ -3,6 +3,7 @@
 namespace Ssdev\Headless\Tests\Fixtures\Features;
 
 use Ssdev\Headless\Features\FeatureModule;
+use Ssdev\Headless\Features\ModuleGroup;
 use Ssdev\Headless\Installation\InstallStep;
 
 final class FakeModule implements FeatureModule
@@ -25,6 +26,21 @@ final class FakeModule implements FeatureModule
     public function label(): string
     {
         return 'Fake feature';
+    }
+
+    public function description(): string
+    {
+        return 'A feature for tests.';
+    }
+
+    public function group(): ModuleGroup
+    {
+        return ModuleGroup::Systems;
+    }
+
+    public function companions(): array
+    {
+        return [];
     }
 
     public function composerPackages(): array

@@ -5,6 +5,7 @@ namespace Ssdev\Headless\Features\TwoFactor;
 use Composer\InstalledVersions;
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureModule;
+use Ssdev\Headless\Features\ModuleGroup;
 
 final class TwoFactorModule implements FeatureModule
 {
@@ -18,6 +19,21 @@ final class TwoFactorModule implements FeatureModule
     public function label(): string
     {
         return 'Two-factor authentication';
+    }
+
+    public function description(): string
+    {
+        return 'A code from a phone at sign-in, with recovery codes. Optional or required.';
+    }
+
+    public function group(): ModuleGroup
+    {
+        return ModuleGroup::Access;
+    }
+
+    public function companions(): array
+    {
+        return [Feature::Users->value => 'When someone loses the phone with their codes, user management lets you block the account and sign it out everywhere.'];
     }
 
     public function composerPackages(): array

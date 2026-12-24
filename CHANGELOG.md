@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- A setup page at `/ssdev-headless`: pick modules, see the selection on the side and install them in the background. Modules that belong together are added together, with the reason on hover, and can be removed. It answers only the developer's own computer in the `local` environment; `setup.enabled` turns it off. `composer require` ends with a pointer to it.
+
+### Changed
+
+- `headless:install` no longer asks which features you want. It installs the core and the features in `--features`, and points to the setup page.
+- The frontend build leaves out the pages of features that are off. `config/headless.php` is read for this, so run `npm run build` after changing `features`; a list that is not made of plain names keeps every page.
+- `FeatureModule` has three new methods: `description()`, `group()` and `companions()`.
+
+### Fixed
+
+- When Composer cannot install a package a feature needs, `headless:install` and `headless:add` stop before they change anything. Before, the feature was turned on without its package and the application no longer started.
+
 ## [1.5.0] - 2026-12-23
 
 ### Added

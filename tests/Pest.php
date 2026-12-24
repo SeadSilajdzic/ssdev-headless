@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,7 @@ use Ssdev\Headless\Installation\ProjectFiles;
 use Ssdev\Headless\Permissions\HeadlessPermission;
 use Ssdev\Headless\Permissions\PermissionRegistry;
 use Ssdev\Headless\Permissions\PermissionSynchronizer;
+use Ssdev\Headless\Setup\SetupProgress;
 use Ssdev\Headless\Tests\Fixtures\Permissions\FakePermission;
 use Ssdev\Headless\Tests\Support\AllFeaturesTestCase;
 use Ssdev\Headless\Tests\Support\BookingTestCase;
@@ -46,6 +48,7 @@ use Ssdev\Headless\Tests\Support\CmsTestCase;
 use Ssdev\Headless\Tests\Support\CrmTestCase;
 use Ssdev\Headless\Tests\Support\FixtureProject;
 use Ssdev\Headless\Tests\Support\RolesTestCase;
+use Ssdev\Headless\Tests\Support\SetupPageTestCase;
 use Ssdev\Headless\Tests\Support\ShopTestCase;
 use Ssdev\Headless\Tests\Support\TeamsRolesTestCase;
 use Ssdev\Headless\Tests\Support\TeamsTestCase;
@@ -96,6 +99,11 @@ uses(CrmTestCase::class, RefreshDatabase::class)->in('Features/Crm');
 uses(BookingTestCase::class, RefreshDatabase::class)->in('Features/Booking');
 uses(ShopTestCase::class, RefreshDatabase::class)->in('Features/Shop');
 uses(CmsTestCase::class, RefreshDatabase::class)->in('Features/Cms');
+
+uses(SetupPageTestCase::class, RefreshDatabase::class)
+    ->beforeEach(fn () => app()->instance(SetupProgress::class, new SetupProgress(FixtureProject::create()->path('storage'), new Filesystem)))
+    ->afterEach(fn () => FixtureProject::cleanup())
+    ->in('Features/Setup');
 
 uses(AllFeaturesTestCase::class, RefreshDatabase::class)->in('Features/AllFeatures');
 

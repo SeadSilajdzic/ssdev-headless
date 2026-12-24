@@ -18,16 +18,32 @@ Start from a fresh Laravel application:
 laravel new my-app
 cd my-app
 composer require ssdev/laravel-headless
-php artisan headless:install
+php artisan serve
 ```
 
-The installer asks which features you want, wires up Inertia, Vue, Tailwind and the error pages, and never overwrites a file you changed without asking first. It is safe to run again.
+Open `http://localhost:8000/ssdev-headless` (or `/ssdev-headless` on your Herd or Valet address), pick the modules you need and press **Install**. The page shows what you picked on the side and adds the modules that belong with it: two-factor authentication brings user management, the CRM brings roles. Hover the question mark to see why, and remove what you do not want; every module also works on its own. The installation runs in the background, and the page follows it and says what is left for you to do. Come back at any time to add more.
 
-It also publishes the migrations, adds `HasRoles` (and `MustVerifyEmail` when email verification is on) to `app/Models/User.php`, checks your session settings, links `public/storage` for profile photos, and offers to run the migrations and create the first admin account.
+Then create the first account with every permission:
+
+```bash
+php artisan headless:create-admin
+```
+
+A module that is off adds no routes, tables or permissions, and its pages are left out of your frontend build. The code of all modules comes with the package; a third-party package, such as the one behind multi-tenancy, is downloaded only with the module that needs it.
+
+The setup page needs no sign-in, so it answers only in the `local` environment, only requests from the same computer (or from the host of Laravel Sail) and only on a local host name: `localhost`, `*.localhost`, `*.test` or the host of `APP_URL`. Requests through a tunnel or a proxy get a 404. Turn it off with `setup.enabled` in `config/headless.php`.
+
+### What the installation does
+
+It wires up Inertia, Vue, Tailwind and the error pages, and never overwrites a file you changed without asking first: the setup page lists the files it would replace before you start. It is safe to run again.
+
+It also publishes the migrations, adds `HasRoles` (and `MustVerifyEmail` when email verification is on) to `app/Models/User.php`, checks your session settings, links `public/storage` for profile photos, runs the migrations and builds the frontend.
 
 Laravel's `.gitignore` leaves `public/storage` out, so run `php artisan storage:link` as part of each deploy, or uploaded profile photos will not load on the server.
 
-Non-interactive installs (CI, scripts):
+### From the terminal
+
+`php artisan headless:install` installs the core and asks before it migrates and builds. Name the features to install them as well; in CI and scripts add the other options:
 
 ```bash
 php artisan headless:install --features=teams,two-factor --no-interaction --force --migrate --npm
@@ -146,7 +162,7 @@ The installer adds `ssdev/laravel-api-contracts` to your project with `tests/Fea
 
 ## Two-factor authentication
 
-Select it in `headless:install` or add it later with `php artisan headless:add two-factor --migrate`. It adds `Laravel\Fortify\TwoFactorAuthenticatable` to `app/Models/User.php` and publishes Fortify's `add_two_factor_columns_to_users_table` migration.
+Pick it on the setup page at `/ssdev-headless` or run `php artisan headless:add two-factor --migrate`. It adds `Laravel\Fortify\TwoFactorAuthenticatable` to `app/Models/User.php` and publishes Fortify's `add_two_factor_columns_to_users_table` migration.
 
 Users turn it on under **Settings → Two-factor authentication**, after confirming their password: they scan the QR code (or type the setup key), confirm with a code from their app, and see their recovery codes once. Regenerating the recovery codes and turning it off sit behind the same password confirmation. Every code works once, a used recovery code is replaced, and code entry is rate limited.
 
@@ -179,7 +195,7 @@ Fortify's events fire for the web and the API alike, so you can log them: `TwoFa
 
 ## Roles
 
-Select it in `headless:install` or add it later with `php artisan headless:add roles --migrate`. A role groups permissions, so many people can get the same access at once. People with `roles.view` see **Administration → Roles**; people with `roles.manage` as well also create, change and delete roles and add or remove their members by email. The pages ask for the password first, like the API tokens page.
+Pick it on the setup page at `/ssdev-headless` or run `php artisan headless:add roles --migrate`. A role groups permissions, so many people can get the same access at once. People with `roles.view` see **Administration → Roles**; people with `roles.manage` as well also create, change and delete roles and add or remove their members by email. The pages ask for the password first, like the API tokens page.
 
 Three rules keep roles from becoming a way around permissions:
 
@@ -211,7 +227,7 @@ Over the API (`auth:sanctum`; token abilities limit what a token may do):
 
 ## User management
 
-Select it in `headless:install` or add it later with `php artisan headless:add users --migrate`. It adds `Illuminate\Database\Eloquent\SoftDeletes` to `app/Models/User.php`, three columns to `users` (`invited_at`, `blocked_at` and `deleted_at`) and a `user_invitation_tokens` table, so invitation links never mix with password reset links. People with `users.view` see **Administration → Users**: a list with search, filters for status, verified email, role and registration date, sorting and paging. The pages ask for the password first.
+Pick it on the setup page at `/ssdev-headless` or run `php artisan headless:add users --migrate`. It adds `Illuminate\Database\Eloquent\SoftDeletes` to `app/Models/User.php`, three columns to `users` (`invited_at`, `blocked_at` and `deleted_at`) and a `user_invitation_tokens` table, so invitation links never mix with password reset links. People with `users.view` see **Administration → Users**: a list with search, filters for status, verified email, role and registration date, sorting and paging. The pages ask for the password first.
 
 | Permission | Lets you |
 |---|---|
@@ -248,7 +264,7 @@ Over the API (`auth:sanctum`, same permissions):
 
 ## Teams
 
-Select it in `headless:install` or add it later with `php artisan headless:add teams --migrate`. It adds the `teams`, `team_user` and `team_invitations` tables, a `current_team_id` column on `users`, and a `team_id` column to Spatie's permission tables; assignments made before stay global.
+Pick it on the setup page at `/ssdev-headless` or run `php artisan headless:add teams --migrate`. It adds the `teams`, `team_user` and `team_invitations` tables, a `current_team_id` column on `users`, and a `team_id` column to Spatie's permission tables; assignments made before stay global.
 
 - Anyone can create teams and switch between them with the switcher under the logo. The current team is the user's `current_team_id`; scope your own data to it.
 - The owner renames and deletes the team, invites people by email, removes members and hands the team over to another member. The owner cannot leave without handing it over, and an account that owns a team with other members cannot be deleted until it does.
@@ -282,7 +298,7 @@ Over the API (`auth:sanctum`):
 
 ## Multi-tenancy
 
-Select it in `headless:install` or add it later with `php artisan headless:add tenancy --migrate`. It installs `spatie/laravel-multitenancy`, adds a `tenants` table and a `tenant_id` column to `users` (and to `roles` and `teams` when you use them), and adds `BelongsToTenant` to `app/Models/User.php`.
+Pick it on the setup page at `/ssdev-headless` or run `php artisan headless:add tenancy --migrate`. It installs `spatie/laravel-multitenancy`, adds a `tenants` table and a `tenant_id` column to `users` (and to `roles` and `teams` when you use them), and adds `BelongsToTenant` to `app/Models/User.php`.
 
 Every tenant lives on a subdomain of `tenancy.base_domain`, such as `acme.example.com`, and `tenancy.central_domain` is the platform's own domain; set both in `config/headless.php`. Any other host, an IP address included, answers 404, except the paths in `tenancy.any_host_paths` (`up`, for health checks), which run on the central level. Leave `SESSION_DOMAIN` empty, so a session cookie stays on its own subdomain.
 
@@ -342,7 +358,7 @@ Over the API on the central domain (`auth:sanctum`, same permissions):
 
 ## CRM
 
-Select it in `headless:install` or add it later with `php artisan headless:add crm --migrate`. It adds companies, contacts, deals on a board, and activities: notes, calls, meetings, emails and tasks. It needs no other feature and no extra package.
+Pick it on the setup page at `/ssdev-headless` or run `php artisan headless:add crm --migrate`. It adds companies, contacts, deals on a board, and activities: notes, calls, meetings, emails and tasks. It needs no other feature and no extra package.
 
 - **Records belong to the application**, not to a team or to one person: everyone with `crm.view` sees all of them. With multi-tenancy each tenant has its own records and stages, and deleting a tenant deletes them.
 - **An owner** is the person responsible for a company, contact or deal. Only active accounts with `crm.view` can be chosen, so customers who signed up are never listed. When an account is deleted, its records stay without an owner; block an account and it keeps what it has.
@@ -378,7 +394,7 @@ The API is under `/api/v1/crm`; `PUT` replaces the whole record, so a field you 
 
 ## Booking
 
-Select it in `headless:install` or add it later with `php artisan headless:add booking --migrate`. Customers book appointments on a public page, and staff run the calendar. It needs no other feature and no extra package.
+Pick it on the setup page at `/ssdev-headless` or run `php artisan headless:add booking --migrate`. Customers book appointments on a public page, and staff run the calendar. It needs no other feature and no extra package.
 
 To open for booking, add a **service** (how long it takes, an optional price and break afterwards), then a **provider**: a person, a room or anything else that can be booked, with the services they offer and their working hours. A provider can be linked to an account with `booking.view`, which then gets an email when a customer books or cancels.
 
@@ -428,7 +444,7 @@ The API is under `/api/v1/booking`; `PUT` replaces the whole record. Times may c
 
 ## Shop
 
-Select it in `headless:install` or add it later with `php artisan headless:add shop --migrate`. Customers order on public pages, and staff look after products and orders. It needs no other feature and no extra package.
+Pick it on the setup page at `/ssdev-headless` or run `php artisan headless:add shop --migrate`. Customers order on public pages, and staff look after products and orders. It needs no other feature and no extra package.
 
 To open the shop, add a **shipping method** (for pickup in person, one with the price 0) and then **products**. Without a shipping method nobody can order.
 
@@ -511,7 +527,7 @@ The API is under `/api/v1/shop`; `PUT` replaces the whole record. Only a variant
 
 ## CMS
 
-Select it in `headless:install` or add it later with `php artisan headless:add cms --migrate`. Staff write pages and blog posts, and visitors read them without an account. It needs no other feature and no extra package.
+Pick it on the setup page at `/ssdev-headless` or run `php artisan headless:add cms --migrate`. Staff write pages and blog posts, and visitors read them without an account. It needs no other feature and no extra package.
 
 - **Pages** (`/pages/about-us`) hold lasting content; those with a menu position are in the menu of the website. **Posts** are listed on `/blog`, newest first.
 - **Texts are Markdown.** HTML in a text is shown as text, and unsafe links are dropped.

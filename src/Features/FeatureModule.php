@@ -12,6 +12,17 @@ interface FeatureModule
 
     public function label(): string;
 
+    public function description(): string;
+
+    public function group(): ModuleGroup;
+
+    /**
+     * Features the setup page selects along with this one. Every feature also works without them.
+     *
+     * @return array<string, string> feature key => why the two belong together
+     */
+    public function companions(): array;
+
     /**
      * @return array<string, string> package name => version constraint
      */

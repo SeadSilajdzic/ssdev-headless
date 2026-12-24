@@ -4,6 +4,7 @@ namespace Ssdev\Headless\Features\Tenancy;
 
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureModule;
+use Ssdev\Headless\Features\ModuleGroup;
 
 final class TenancyModule implements FeatureModule
 {
@@ -29,6 +30,21 @@ final class TenancyModule implements FeatureModule
     public function label(): string
     {
         return 'Multi-tenancy';
+    }
+
+    public function description(): string
+    {
+        return 'Customers on their own subdomains, with their data kept apart.';
+    }
+
+    public function group(): ModuleGroup
+    {
+        return ModuleGroup::Organization;
+    }
+
+    public function companions(): array
+    {
+        return [];
     }
 
     public function composerPackages(): array

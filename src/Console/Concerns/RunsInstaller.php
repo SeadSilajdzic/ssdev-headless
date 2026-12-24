@@ -11,7 +11,7 @@ use Ssdev\Headless\Permissions\PermissionRegistry;
 use function Laravel\Prompts\confirm;
 
 /**
- * What headless:install and headless:add share around the installer run.
+ * What the commands that install features share around the installer run.
  */
 trait RunsInstaller
 {
@@ -55,30 +55,14 @@ trait RunsInstaller
         }
     }
 
-    private function runMigrations(): bool
+    private function migrate(): void
     {
-        $shouldRun = $this->option('migrate')
-            || ($this->input->isInteractive() && confirm('Run database migrations now?', default: true));
-
-        if (! $shouldRun) {
-            return false;
-        }
-
         $this->call('migrate', ['--force' => true]);
         $this->call('headless:permissions:sync');
-
-        return true;
     }
 
-    private function runNpm(): bool
+    private function buildFrontend(): bool
     {
-        $shouldRun = $this->option('npm')
-            || ($this->input->isInteractive() && confirm('Run npm install and npm run build now?', default: true));
-
-        if (! $shouldRun) {
-            return true;
-        }
-
         foreach (['npm install', 'npm run build'] as $command) {
             $result = Process::path(base_path())->forever()->run($command, fn (string $type, string $output) => $this->output->write($output));
 
