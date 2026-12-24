@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-24
+
 ### Added
 
 - A setup page at `/ssdev-headless`: pick modules, see the selection on the side and install them in the background. Modules that belong together are added together, with the reason on hover, and can be removed. It answers only the developer's own computer in the `local` environment; `setup.enabled` turns it off. `composer require` ends with a pointer to it.
@@ -230,7 +232,8 @@ The first stable release. From here on, breaking changes to the API, the config 
 - App, auth and settings layouts, dashboard page and error pages for 403, 404, 419, 429, 500 and 503.
 - Shared Inertia props: authenticated user, navigation, enabled features, translations and flash messages.
 
-[Unreleased]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/SeadSilajdzic/ssdev-headless/compare/v1.2.0...v1.3.0
