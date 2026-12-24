@@ -24,6 +24,7 @@ function open(overrides = {}) {
         coreInstalled: true,
         replaceableFiles: [],
         progress: idle,
+        appUrl: window.location.origin,
         centralDomain: 'localhost',
         tokenHeader: 'X-Headless-Setup',
         token: 'secret',
@@ -148,4 +149,19 @@ it('says which domain to set when tenancy would refuse this one', async () => {
     await flushPromises();
 
     expect(document.querySelector('.panel')!.textContent).toContain('config/headless.php to localhost');
+});
+
+it.each([
+    ['http://my-app.test:8000', true],
+    ['', true],
+    [window.location.origin, false],
+    [window.location.origin.replace('localhost', '127.0.0.1'), false],
+])('compares APP_URL %s with the address in use', async (appUrl, isDifferent) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer(202, { ...idle, status: 'done', phase: 'frontend', features: ['crm'] })));
+    open({ appUrl });
+    box('crm').click();
+    button('Install').click();
+    await flushPromises();
+
+    expect(document.body.textContent!.includes(`set it to ${window.location.origin}`)).toBe(isDifferent);
 });

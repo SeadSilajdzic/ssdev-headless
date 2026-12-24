@@ -2,6 +2,8 @@ includes:
     - vendor/larastan/larastan/extension.neon
 
 parameters:
+    configDirectories:
+        - %currentWorkingDirectory%/config
     level: 6
     paths:
         - src
