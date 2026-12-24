@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Ssdev\Headless\Features\Tenancy\Tenant;
 use Ssdev\Headless\Features\Tenancy\TenantHosts;
 use Ssdev\Headless\Features\Tenancy\TenantSessions;
+use Ssdev\Headless\Setup\SetupAccess;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -19,13 +20,14 @@ final class IdentifyTenant
         private TenantHosts $hosts,
         private Repository $config,
         private TenantSessions $sessions,
+        private SetupAccess $setup,
     ) {}
 
     public function handle(Request $request, Closure $next): Response
     {
         $host = $request->getHost();
 
-        if ($this->hosts->isCentral($host) || $request->is(...$this->config->get('headless.tenancy.any_host_paths', []))) {
+        if ($this->hosts->isCentral($host) || $this->answersOnAnyHost($request)) {
             Tenant::forgetCurrent();
             $this->sessions->reconnect();
 
@@ -43,5 +45,12 @@ final class IdentifyTenant
         $this->sessions->reconnect();
 
         return $next($request);
+    }
+
+    private function answersOnAnyHost(Request $request): bool
+    {
+        // The setup page turns tenancy on before anyone could tell it which domain is the central one.
+        return $request->is(...$this->config->get('headless.tenancy.any_host_paths', []))
+            || $this->setup->isSetupRequest($request);
     }
 }

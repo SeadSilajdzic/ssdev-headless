@@ -7,6 +7,11 @@ return [
 
     'features' => [],
 
+    'setup' => [
+        // The page at /ssdev-headless where you pick features. It only ever answers this computer, in the local environment.
+        'enabled' => true,
+    ],
+
     'routes' => [
         'prefix' => '',
         'middleware' => ['web'],

@@ -1,5 +1,19 @@
 const EXTENSIONS = ['', '.ts', '.vue', '.js', '/index.ts'];
 
+// The first directory under pages/ => the feature whose routes render it. Directories not listed belong to the core.
+export const FEATURE_PAGES = {
+    TwoFactor: 'two-factor',
+    Roles: 'roles',
+    Users: 'users',
+    Teams: 'teams',
+    Tenancy: 'tenancy',
+    Tenants: 'tenancy',
+    Crm: 'crm',
+    Booking: 'booking',
+    Shop: 'shop',
+    Cms: 'cms',
+};
+
 const normalize = (path) => path.replaceAll('\\', '/').replace(/\/+$/, '');
 
 /**
@@ -35,6 +49,42 @@ export function collectPages({ packagePagesDir, overridePagesDir, listVueFiles }
     }
 
     return pages;
+}
+
+/**
+ * Reads the enabled features from config/headless.php. Anything but a plain list of names gives null, which keeps every page.
+ *
+ * @param {string} config
+ * @returns {string[] | null}
+ */
+export function enabledFeatures(config) {
+    const code = config.replace(/\/\*[\s\S]*?\*\/|^\s*(\/\/|#).*$/gm, '');
+    const list = /['"]features['"]\s*=>\s*\[([^\]]*)\]\s*,/.exec(code)?.[1].replace(/\s*\/\/.*$/gm, '');
+
+    if (list === undefined || !/^\s*((['"])[\w-]+\2\s*(,\s*|$))*$/.test(list)) {
+        return null;
+    }
+
+    return [...list.matchAll(/['"]([\w-]+)['"]/g)].map((match) => match[1]);
+}
+
+/**
+ * @param {Record<string, string>} pages
+ * @param {string[] | null} features
+ * @returns {Record<string, string>}
+ */
+export function pagesOfFeatures(pages, features) {
+    if (features === null) {
+        return pages;
+    }
+
+    return Object.fromEntries(
+        Object.entries(pages).filter(([name]) => {
+            const feature = FEATURE_PAGES[name.split('/')[0]];
+
+            return feature === undefined || features.includes(feature);
+        }),
+    );
 }
 
 /**

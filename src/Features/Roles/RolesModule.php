@@ -4,6 +4,7 @@ namespace Ssdev\Headless\Features\Roles;
 
 use Ssdev\Headless\Features\Feature;
 use Ssdev\Headless\Features\FeatureModule;
+use Ssdev\Headless\Features\ModuleGroup;
 
 final class RolesModule implements FeatureModule
 {
@@ -17,6 +18,21 @@ final class RolesModule implements FeatureModule
     public function label(): string
     {
         return 'Roles & permissions';
+    }
+
+    public function description(): string
+    {
+        return 'Roles built from permissions, and the people who hold them.';
+    }
+
+    public function group(): ModuleGroup
+    {
+        return ModuleGroup::Access;
+    }
+
+    public function companions(): array
+    {
+        return [];
     }
 
     public function composerPackages(): array
