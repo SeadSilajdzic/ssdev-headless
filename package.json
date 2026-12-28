@@ -6,8 +6,8 @@
         "typecheck": "vue-tsc --noEmit"
     },
     "devDependencies": {
-        "@inertiajs/vue3": "^3.11",
-        "@lucide/vue": "^1.93",
+        "@inertiajs/vue3": "^3.12",
+        "@lucide/vue": "^1.94",
         "@types/node": "^26.6",
         "@vitejs/plugin-vue": "^6.1",
         "@vue/test-utils": "^2.5",
